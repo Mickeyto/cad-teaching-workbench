@@ -1,6 +1,6 @@
 # CAD Teaching Workbench · 工程制图三维教具
 
-把机械零件图或房屋平面图发给装有这个 Skill 的 Codex 或兼容 Agent，得到一份可以**转动、逐步搭建、剖开、对照原图做练习**的离线网页。适合第一次学工程制图、很难从几根线想出立体形状的同学。
+把机械零件图或房屋平面图发给装有这个 Skill 的 Codex、WorkBuddy 或其他兼容 Agent，得到一份可以**转动、逐步搭建、剖开、对照原图做练习**的离线网页。适合第一次学工程制图、很难从几根线想出立体形状的同学。
 
 [下载 11 个互动示例](https://github.com/Mickeyto/cad-teaching-workbench/releases/latest/download/workbench.html) · [下载 Skill 安装包](https://github.com/Mickeyto/cad-teaching-workbench/releases/latest/download/cad-teaching-workbench.zip) · [查看发布记录](https://github.com/Mickeyto/cad-teaching-workbench/releases)
 
@@ -10,6 +10,8 @@
 
 ## 安装
 
+只看示例时，用浏览器打开 `workbench.html` 即可。要**用自己的图纸生成课件**，请在本机准备好 Python 3.11–3.14，再按所用的 Agent 选择下面一种安装方式。首次运行时，Agent 会检查 CAD 依赖。缺少依赖时，需要允许它联网安装到当前工作目录的 `.venv/cad-classroom`。
+
 ### 在 Codex 中安装
 
 复制这句话发给 Codex，安装后重启 Codex。
@@ -18,20 +20,33 @@
 $skill-installer 请安装 https://github.com/Mickeyto/cad-teaching-workbench/tree/main/skills/cad-teaching-workbench
 ```
 
-### 手动安装或使用其他 Agent
-
-下载上面的 **Skill 安装包**，解压后把整个 `cad-teaching-workbench` 文件夹放进 Agent 的技能目录，保留 `SKILL.md`、`agents/`、`scripts/` 和 `assets/`。在 Codex 默认目录中，入口路径如下。
+也可以解压 [Skill 安装包](https://github.com/Mickeyto/cad-teaching-workbench/releases/latest/download/cad-teaching-workbench.zip)，将整个 `cad-teaching-workbench` 文件夹放入 Codex 的技能目录。安装后检查入口文件的位置。
 
 | 系统 | 入口文件 |
 | --- | --- |
 | macOS、Linux | `~/.codex/skills/cad-teaching-workbench/SKILL.md` |
 | Windows | `%USERPROFILE%\.codex\skills\cad-teaching-workbench\SKILL.md` |
 
-也可直接从仓库取 [完整技能目录](skills/cad-teaching-workbench)。其他 Agent 需要支持读取 `SKILL.md`、看图和执行本地 Python 命令。请按其技能调用方式使用。
+### 在 WorkBuddy 桌面端安装
+
+1. 下载 [cad-teaching-workbench.zip](https://github.com/Mickeyto/cad-teaching-workbench/releases/latest/download/cad-teaching-workbench.zip)，保留 ZIP 文件，无需解压。
+2. 打开 WorkBuddy，点击左侧 **专家·技能·连接器**，选择 **技能**。
+3. 点击 **添加技能 → 上传技能**，选中刚下载的 ZIP。导入后，在 **已安装** 中确认 `cad-teaching-workbench` 已启用。
+4. 新建本地任务，附上一张图纸，发送下面这句话。
+
+```text
+请使用 cad-teaching-workbench 技能，把这张图纸做成能旋转、分步搭建和剖切的三维教具，生成后打开 workbench.html。
+```
+
+[WorkBuddy 的对话安装](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)仅适用于技能市场中的技能。请通过「上传技能」导入本项目的 ZIP。安装包结构已核对，尚未在 WorkBuddy 客户端实测从导入到生成课件的完整流程。
+
+### 在其他 Agent 中安装
+
+确认 Agent 能读取 `SKILL.md`、识别图纸、执行本地 Python 命令并写入工作目录。支持导入技能包的 Agent 可按其说明导入 ZIP。手动安装时，将解压后的 [完整技能目录](skills/cad-teaching-workbench) 放进该 Agent 的技能目录，保留 `SKILL.md`、`agents/`、`scripts/` 和 `assets/`。
 
 ## 上传图纸后怎么说
 
-把图纸作为附件发给 Agent。任选一条，也可以直接说你卡在哪里。
+把图纸作为附件发给 Agent。下面的 `$cad-teaching-workbench` 是 Codex 的调用写法。在 WorkBuddy 中可将它换成「请使用 cad-teaching-workbench 技能」，其他 Agent 按各自的方式选择技能。
 
 ```text
 $cad-teaching-workbench 我是制图新生。请根据这张零件图生成三维教具，用三视图解释圆孔和虚线，再让我剖开验证。
@@ -61,7 +76,7 @@ Agent 负责识图、读尺寸和写建模规格。生成器用同一个实体�
 | 无标注的单个等厚轮廓 | 可在网页中用「换张图纸」试做等厚板，内部闭环按通孔处理 |
 
 - 支持 PNG、JPEG、WebP、PDF 和 DXF 模型空间。DWG 预览另需可用的 `dwg2dxf`。多页 PDF 请告诉 Agent 页码。带标注的完整图纸请交给 Agent 读图。
-- 生成需要 Python 3.11–3.14 和对应平台的 CAD 依赖。首次运行由 Agent 检查环境，必要时联网安装到当前工作目录的 `.venv/cad-classroom`。生成普通课件无需 Node.js，命令行轮廓快捷模式与附加预览 PNG 需要 Node.js。
+- 生成普通课件无需 Node.js，命令行轮廓快捷模式与附加预览 PNG 需要 Node.js。
 - 原图缺少高度、深度或比例时，先看课件里的「建模说明」。教学假设和网格近似仅用于空间理解，加工或施工前需要按原图复核。
 - 生成脚本在本机处理图纸。发送附件给 Agent 时遵循所用服务的数据设置。生成的 HTML 会内嵌选中的原图预览、讲解和建模规格，分享前请检查图签、姓名及项目资料。
 
