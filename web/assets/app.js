@@ -8,6 +8,7 @@ import {Inspector, slantedLocator} from './inspection.js';
 import {createStudio} from './studio.js';
 import {action,element} from './ui.js';
 import {ledger} from './exercises.js';
+import {cadArchive} from './cad.js';
 
 /** 查找当前课件中固定的控件。 */
 const $ = id => document.getElementById(id);
@@ -621,7 +622,10 @@ function saveButton(text, ext, mime, make) {
     btn.textContent = text;
     btn.onclick = () => {
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([make()], {type: mime}));
+        let data;
+        try { data=make(); }
+        catch(error){$('body').append(element('p',error.message));return;}
+        a.href = URL.createObjectURL(new Blob([data], {type: mime}));
         a.download = model.name.replace(/[\\/:*?"<>|]/g, '_') + '.' + ext;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 30000);
@@ -634,6 +638,7 @@ $('download').onclick = () => {
     info('导出 ' + model.name, ['导出完整模型。课件保留当前模型、讲解与已附的原图预览。']);
     saveButton('离线交互课件 · HTML', 'html', 'text/html', lessonFile);
     saveButton('三维网格 · STL（毫米）', 'stl', 'model/stl', stl);
+    saveButton('CAD 跟画与分步 DXF · ZIP','zip','application/zip',()=>cadArchive(model));
     if (model.spec) saveButton('可编辑特征 · JSON', 'json', 'application/json', () => JSON.stringify(model.spec, null, 2));
 };
 attachImporter($, part => {

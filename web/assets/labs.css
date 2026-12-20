@@ -220,3 +220,31 @@
     #workspace[data-lab=metal] .experimentView { min-height:clamp(225px,33dvh,365px); }
     #workspace[data-lab=metal] .toolStage > .toolDiagram { height:108px; }
 }
+
+/* CAD 跟画将输入和图形并排，窄屏按绘图、键入、检查的顺序排布。 */
+.cadPaper .toolDiagram { cursor:default; }
+#workspace[data-lab=cad] .toolPanel { gap:12px; }
+#workspace[data-lab=cad] .toolStage > .toolBar { gap:7px; }
+#workspace[data-lab=cad] .toolStage > .toolBar select { width:auto; flex:1 1 auto; max-width:144px; min-width:72px; }
+#workspace[data-lab=cad] .toolBar select[aria-label=跟画速度] { flex:0 0 72px; }
+#workspace[data-lab=cad] .toolBar button { padding-inline:10px; }
+.cadConsole { display:flex; align-items:center; gap:12px; background:#183256; border-radius:8px; min-height:53px; padding:10px 14px; color:white; }
+.cadConsole code { text-align:left; font-size:17px; flex:1; color:#bfe9fc; overflow-wrap:anywhere; min-width:0; }
+.cadConsole kbd { border:1px solid #83a3cb; border-radius:5px; padding:4px 7px; font-family:inherit; white-space:nowrap; }
+.cadConsole kbd.lit { color:#193555; background:#e8f4ff; }
+.microList { display:grid; gap:5px; }
+.microList button { display:grid; grid-template-columns:23px minmax(0,1fr); justify-content:start; gap:4px 8px; white-space:normal; text-align:left; padding:9px; line-height:1.55; font-size:13px; }
+.microList button span:first-child { grid-row:1/3; align-self:start; text-align:center; color:#244e87; background:#e5edf8; border-radius:50%; height:23px; line-height:23px; }
+.microList button[aria-pressed=true] span:first-child { background:var(--blue); color:white; }
+.microList button[aria-pressed=true] { color:#103d9a; }
+.microList code { grid-column:2; font-size:15px; font-weight:650; overflow-wrap:anywhere; }
+.cadSetup { padding:12px; border-radius:8px; background:#f2f6fb; }
+.cadSetup summary { cursor:pointer; font-weight:600; color:#194b9a; }
+#workspace .cadSetup p.note { margin-top:11px; }
+@media(max-width:600px){
+    .cadConsole { gap:7px; padding:8px 10px; font-size:12px; }
+    .cadConsole code { font-size:14px; }
+    #workspace[data-lab=cad] .toolStage > .toolBar { gap:5px; }
+    #workspace[data-lab=cad] .toolStage .toolBar button { font-size:13px; padding-inline:7px; }
+    #workspace[data-lab=cad] .toolStage .toolBar select { font-size:13px; padding-inline:6px; }
+}

@@ -4,6 +4,7 @@ import {completion} from './completion.js';
 import {cuttingGame,exam,review} from './practice.js';
 import {assemblyLab,metalLab} from './fabrication-lab.js';
 import {prepare} from './scene.js';
+import {cadLab} from './cad-lab.js';
 
 const modules = [
     ['space', '画法几何', '点线面与实长', geometryLab],
@@ -16,6 +17,7 @@ const modules = [
     ['review','随堂练习','错题本',review],
     ['assembly','结构演示','装配爆炸图',assemblyLab,'components'],
     ['metal','结构演示','钣金折弯',metalLab,'sheet'],
+    ['cad','制图实训','CAD 跟画',cadLab],
 ];
 
 /** 所有实验共用一个课件上下文。切换时彻底停止上一节的动画、音频和监听。 */

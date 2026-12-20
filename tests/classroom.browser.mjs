@@ -125,6 +125,25 @@ try {
             assert.match(await text('.toolPanel'),/90° \/ 0°/);
             await studioButton('折到第 2 道');await shot('metal');
             assert.match(await text('.toolMetric'),/成形状态/);
+            await tool('cad');
+            await studioButton('输入练习');
+            const cadInput=q('[aria-label=练习输入]');
+            await cadInput.fill('BAD');await cadInput.press('Enter');
+            assert.match(await text('.toolPanel'),/再试一次/);
+            await q('[aria-label=选择当前图层]').selectOption('VISIBLE');
+            await cadInput.fill('_.LINE');await cadInput.press('Enter');
+            assert.match(await text('.toolPanel'),/本轮答对 2 \/ 3 次/);
+            await studioButton('输入练习');await studioButton('下一步');
+            await shot('cad');
+            await studioButton('播放');await studioButton('暂停');
+            await q('[aria-label=跟画视图]').selectOption('top');
+            await set('[aria-label=步骤]',99999);
+            if(width===1440){
+                const stage=await download('#workspace button:text-is("本笔完成图")');
+                assert.ok((await readFile(stage,'utf8')).includes('CIRCLE'));
+                const packed=await download('#workspace button:text-is("全部分步 ZIP")');
+                assert.equal((await readFile(packed)).readUInt32LE(),0x04034b50);
+            }
             await close();
             await q('#models').selectOption({label:'轴套装配'});
             await click('[data-history=build]');

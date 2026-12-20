@@ -67,6 +67,8 @@ python3 "$SKILL/scripts/workbench.py" --inspect "$DRAWING" --out "$OUT/reading"
 
 ## 把图纸变成一节可操作的课
 
+要从零开始跟画、练习命令或下载每一步的图纸时，见 [CAD 跟画](references/teaching.md#cad-跟画)。可加入 `--cad-steps` 生成分步 DXF 包。
+
 有标注时，独立摘录外形和关键尺寸到 `dimension_checks`，比对尺寸链并查明冲突。别把从模型抄回的尺寸标成原图实读。需要比较参数变化时加 `experiments`。字段、示例和处理边界见[教学工具](references/teaching.md)。
 
 按“纸上看见什么、立体中是什么、换个方向如何验证”组织讲解。优先用原图的语言，初学者用短句。在顶层补 `teaching_notes` 字符串数组，列出具体假设、缺失或简化。为原图加入 `guide` 数组和有针对性的 `questions`。选择可辨的标记，避免编号挡住关键尺寸。

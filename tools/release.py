@@ -39,6 +39,7 @@ FILES = {
     ],
     "assets/fonts": ["NotoSansCJKsc-Regular-GB2312.otf", "OFL.txt", "SOURCE.md"],
     "scripts": [
+        "cad-steps.mjs",
         "assemblies.py",
         "sheet_metal.py",
         "checks.py",

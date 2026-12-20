@@ -227,6 +227,17 @@ def generate(args: argparse.Namespace) -> None:
             sources = [sources]
         models[0]["pages"] = [page for path in sources for page in source_pages(path)]
     html = offline_html(models)
+    if getattr(args, "cad_steps", False):
+        if len(models) != 1 or not models[0].get("views"):
+            raise ValueError("--cad-steps 需要一个具有实体投影的单独课件。")
+        if not shutil.which("node"):
+            raise ValueError("命令行生成分步 ZIP 需要 Node.js。也可在课件内的 CAD 跟画页下载。")
+        payload = {k: models[0][k] for k in ("name","lo","hi","views","sheet","third") if k in models[0]}
+        result = subprocess.run(
+            ["node", SKILL / "scripts/cad-steps.mjs"],
+            input=json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf8"),
+            check=True, capture_output=True, timeout=120)
+        (out / "cad-steps.zip").write_bytes(result.stdout)
     if part is not None:
         from build123d import export_step
 
@@ -300,6 +311,7 @@ def main() -> None:
     parser.add_argument("--threshold", type=int, help="黑白轮廓图灰度阈值")
     parser.add_argument("--filled", action="store_true", help="将图中实心黑色区域视作材料")
     parser.add_argument("--out", type=Path, help="独立输出目录")
+    parser.add_argument("--cad-steps", action="store_true", help="同时生成分步 DXF 跟画包（需要 Node.js）")
     try:
         launch(sys.argv[1:])
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
@@ -317,6 +329,8 @@ def main() -> None:
         parser.error("--doctor 或 --setup 请单独运行。")
     if not args.out:
         parser.error("请用 --out 指定独立输出目录。")
+    if args.cad_steps and not (args.spec or args.plate or args.step):
+        parser.error("--cad-steps 请搭配 --spec、--plate 或 --step。")
     if not args.inspect and (args.pdf_page is not None or args.detail is not None):
         parser.error("--pdf-page 和 --detail 仅用于 --inspect。生成课件时用 --source 指向选出的整页预览。")
     if args.source and not (args.spec or args.step):

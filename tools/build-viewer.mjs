@@ -29,7 +29,7 @@ const template = (await readFile('web/assets/workbench.html', encoding))
     .replace('/* CODE */', () => app.replaceAll('</script', '<\\/script'));
 if (template.split('/* MODELS */').length !== 2) throw new Error('需要一个数据插入点。');
 await writeFile(skill + '/assets/viewer.html', template);
-for (const name of ['plate.mjs', 'poster.mjs']) {
+for (const name of ['plate.mjs', 'poster.mjs', 'cad-steps.mjs']) {
     const notice = template.split('<!--')[1].split('-->')[0];
     const code = await compile('scripts/' + name, 'node');
     await writeFile(skill + '/scripts/' + name, '/*' + notice + '*/\n' + code);
