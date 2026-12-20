@@ -4,6 +4,24 @@ import {cadPlan,checkInput,commandMoves,threeViews,blankEntities} from '../web/a
 import {dxfFile} from '../web/assets/cad-format.js';
 import {lineEntity,makeCurve} from '../web/assets/vector.js';
 
+test('空白模板与阶段绘图都写出完整符号表及 AutoCAD 注册应用',()=>{
+    for(const list of [[],[lineEntity([0,1],[5,1])]]){
+        const text=dxfFile(list);
+        const tables=[...text.matchAll(/0\r\nTABLE\r\n2\r\n([A-Z_]+)\r\n/g)].map(m=>m[1]);
+        assert.deepEqual(tables,['VPORT','LTYPE','LAYER','STYLE','VIEW','UCS','APPID','DIMSTYLE','BLOCK_RECORD']);
+        assert.match(text,/AcDbRegAppTableRecord\r\n2\r\nACAD\r\n70\r\n0/);
+        const rows=text.split('\r\n');
+        const ids=rows.filter((_,i)=>i%2===1&&['5','105'].includes(rows[i-1]));
+        assert.ok(ids.length>20);
+        assert.equal(ids.length,new Set(ids).size);
+        assert.match(text,/ACAD_PLOTSTYLENAME\r\n350\r\n12/);
+        assert.match(text,/ACDBPLACEHOLDER\r\n5\r\n13/);
+        const styles=rows.filter((_,i)=>i%2===1&&rows[i-1]==='390');
+        assert.equal(styles.length,text.split('AcDbLayerTableRecord\r\n').length-1);
+        assert.ok(styles.every(id=>id==='13'));
+    }
+});
+
 test('每一笔明确切换图层、绝对坐标及结束回车，命令练习不接受含糊输入',()=>{
     const e=lineEntity([-20,1],[23,8]),moves=commandMoves(e);
     assert.deepEqual(moves.map(m=>m.input),['VISIBLE','_.LINE','-20,1','23,8','']);

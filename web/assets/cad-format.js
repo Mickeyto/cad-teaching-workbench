@@ -41,9 +41,23 @@ export function dxfFile(list,reference=list) {
     table('LAYER','3',Object.keys(layerTable).length);
     for(const [name,[kind,color,weight]] of Object.entries(layerTable)){
         entry('LAYER','3','AcDbLayerTableRecord');
-        put(2,name,70,0,62,color,6,kind,370,weight,390,0);
+        put(2,name,70,0,62,color,6,kind,370,weight,390,'13');
     }
     put(0,'ENDTAB');
+    // AutoCAD 对空图也会读取注册应用、标准文字和标注样式。保持表记录与所有者句柄完整。
+    table('STYLE','5',1);
+    const textStyle=handle();
+    put(0,'STYLE',5,textStyle,330,'5',100,'AcDbSymbolTableRecord',100,'AcDbTextStyleTableRecord',
+        2,'Standard',70,0,40,0,41,1,50,0,71,0,42,2.5,3,'txt',4,'',0,'ENDTAB');
+    table('VIEW','7',0);put(0,'ENDTAB');
+    table('UCS','6',0);put(0,'ENDTAB');
+    table('APPID','9',1);
+    entry('APPID','9','AcDbRegAppTableRecord');
+    put(2,'ACAD',70,0,0,'ENDTAB');
+    table('DIMSTYLE','A',1);
+    put(100,'AcDbDimStyleTable',0,'DIMSTYLE',105,handle(),330,'A',100,'AcDbSymbolTableRecord',
+        100,'AcDbDimStyleTableRecord',2,'Standard',70,0,40,1,41,2.5,42,.625,43,3.75,44,1.25,
+        140,2.5,144,1,147,.625,271,2,277,2,340,textStyle,0,'ENDTAB');
     table('BLOCK_RECORD','4',2);
     const spaces=[['1F','*Model_Space'],['1B','*Paper_Space']];
     for(const [id,name] of spaces)put(0,'BLOCK_RECORD',5,id,330,'4',100,'AcDbSymbolTableRecord',100,'AcDbBlockTableRecord',2,name);
@@ -56,14 +70,22 @@ export function dxfFile(list,reference=list) {
     for(const item of list){
         const layer=layerOf(item);
         if(!Object.hasOwn(layerTable,layer)||!['line','circle','arc'].includes(item.type))throw new Error('未知图元或图层。');
-        put(0,item.type.toUpperCase(),5,handle(),330,'1F',100,'AcDbEntity',8,layer,6,'BYLAYER');
+        const annotated=['CORRECT','MISSING','CHECK','EXTRA'].includes(layer);
+        const stroke=annotated&&['hidden','center'].includes(item.style)?item.style.toUpperCase():'BYLAYER';
+        put(0,item.type.toUpperCase(),5,handle(),330,'1F',100,'AcDbEntity',8,layer,6,stroke);
         if(item.type==='line')put(100,'AcDbLine',10,item.a[0],20,item.a[1],30,0,11,item.b[0],21,item.b[1],31,0);
         else{
             put(100,'AcDbCircle',10,item.center[0],20,item.center[1],30,0,40,item.radius);
             if(item.type==='arc')put(100,'AcDbArc',50,wrap(item.start),51,wrap(item.start+item.sweep));
         }
     }
-    put(0,'ENDSEC',0,'EOF');
+    // LAYER 390 指向命名对象字典内的 Normal 打印样式，不指向空句柄。
+    put(0,'ENDSEC',0,'SECTION',2,'OBJECTS',
+        0,'DICTIONARY',5,'C',330,0,100,'AcDbDictionary',281,1,3,'ACAD_GROUP',350,'D',3,'ACAD_PLOTSTYLENAME',350,'12',
+        0,'DICTIONARY',5,'D',330,'C',100,'AcDbDictionary',281,1,
+        0,'ACDBDICTIONARYWDFLT',5,'12',330,'C',100,'AcDbDictionary',281,1,3,'Normal',350,'13',
+        100,'AcDbDictionaryWithDefault',340,'13',
+        0,'ACDBPLACEHOLDER',5,'13',330,'12',0,'ENDSEC',0,'EOF');
     return lines.join('\r\n')+'\r\n';
 }
 
