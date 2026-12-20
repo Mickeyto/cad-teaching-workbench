@@ -113,7 +113,26 @@ try {
             await tool('review');
             await studioButton('清空本课记录');await studioButton('确认清空本课记录');
             assert.match(await text('.reviewList'),/共作答 0 次/);
+            await tool('assembly');
+            await shot('assembly');
+            await click('.componentList .toolBar:nth-child(2) button:nth-child(3)');
+            assert.match(await text('.toolMetric'),/1 \/ 4/);
+            await studioButton('全部显示');await studioButton('合拢');
+            await studioButton('逐件拆分');await set('[aria-label=进度]',67);
+            if(width===1440)assert.equal(JSON.parse(await readFile(await download('#workspace button:text-is("导出清单")'))).length,4);
+            await tool('metal');
+            await studioButton('折到第 1 道');
+            assert.match(await text('.toolPanel'),/90° \/ 0°/);
+            await studioButton('折到第 2 道');await shot('metal');
+            assert.match(await text('.toolMetric'),/成形状态/);
             await close();
+            await q('#models').selectOption({label:'轴套装配'});
+            await click('[data-history=build]');
+            await click('#specialLab');await close();
+            await q('#models').selectOption({label:'U 形折弯槽'});
+            await click('[data-history=build]');
+            await click('#nextStep');
+            await shot('fold-step');
             console.log(width+'px 通过');
         } catch(error) {
             problems.push([width,error.message]);

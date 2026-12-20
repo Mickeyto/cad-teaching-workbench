@@ -257,7 +257,7 @@ export function geometryLab(ctx) {
     const paper=diagram('三维关系，可拖动旋转或使用方向键'),mini=diagram('对应投影',612,170);
     const readout=element('strong',undefined,'toolMetric');
     let refresh;
-    const orbit=orbitControl(paper,()=>refresh());
+    const orbit=orbitControl(paper,()=>refresh(),ctx.id==='space'?[.35,.38]:undefined);
     stage.append(block('experimentView',paper,readout),orbit.buttons,mini);
     refresh=(ctx.id==='space'?vectorExercise:curves)(ctx,side,paper,mini,orbit,readout);
     refresh();

@@ -172,7 +172,8 @@ class TeachingWorkbenchTest(unittest.TestCase):
                 data = wb.read_spec(filename)
                 model, shape = wb.from_spec(data)
                 self.assertTrue(shape.is_valid)
-                self.assertEqual(len(shape.solids()), 1)
+                expected = len(data["components"]) if data.get("kind") == "assembly" else 1
+                self.assertEqual(len(shape.solids()), expected)
                 self.assertEqual(len(model["steps"]), len(data["guide"]))
                 self.assertEqual(len(model["tags"]), len(model["faces"]))
                 self.assertEqual(set(model["views"]), {"front", "top", "left"})

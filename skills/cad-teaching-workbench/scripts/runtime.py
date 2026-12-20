@@ -95,6 +95,8 @@ def _issues() -> list[str]:
         "scripts/mechanics.py",
         "scripts/checks.py",
         "scripts/geometry.py",
+        "scripts/assemblies.py",
+        "scripts/sheet_metal.py",
         "scripts/dwellings.py",
         "scripts/orthography.py",
         "scripts/plans.py",

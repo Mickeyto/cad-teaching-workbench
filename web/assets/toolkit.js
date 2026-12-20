@@ -55,7 +55,11 @@ export function animation(end,draw,duration=4800,initial=1,label='演示'){
     let id,progress=initial,prev;
     const play=action(label,()=>{if(id)pause();else start();},'ts-button');
     const seek=slider('进度',0,100,initial*100,x=>{pause();apply(x/100);},'%');
-    const apply=n=>{progress=clamp(n,0,1);seek.set(Math.round(progress*100));draw(progress);};
+    const apply=n=>{
+        progress=clamp(n,0,1);seek.set(Math.round(progress*100));
+        if(!id)play.textContent=progress>0&&progress<1?'继续':label;
+        draw(progress);
+    };
     const pause=()=>{cancelAnimationFrame(id);id=null;play.textContent=progress>0&&progress<1?'继续':label;};
     function tick(now){
         const elapsed=prev===undefined?0:Math.min(now-prev,100);

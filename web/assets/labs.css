@@ -204,3 +204,19 @@
     #quiz .lessonHead #score { width:100%; }
     #workspace .choiceBar button { padding-inline:7px; font-size:13px; }
 }
+
+/* 装配和钣金实验。 */
+#workspace .toolBar select { flex:1 1 92px; min-width:90px; width:auto; }
+#workspace .experimentView svg:not(:first-child) { pointer-events:none; }
+.componentList { display:grid; gap:9px; }
+.componentList .toolBar { flex-wrap:nowrap; gap:5px; }
+.componentList button { font-size:13px; padding-inline:8px; }
+.componentList button:first-child { flex:1; justify-content:flex-start; white-space:normal; overflow-wrap:anywhere; text-align:left; }
+.componentList button:first-child:before { content:""; display:inline-block; flex:0 0 12px; height:12px; border-radius:3px; background:var(--swatch); }
+.bendDetail { padding:12px 10px; border-bottom:1px solid var(--border); line-height:1.7; }
+.bendDetail.bending { background:#fff3de; color:#99410b; }
+#workspace[data-lab=metal] .toolStage > .toolDiagram { height:clamp(99px,18dvh,172px); }
+@media(max-width:850px){
+    #workspace[data-lab=metal] .experimentView { min-height:clamp(225px,33dvh,365px); }
+    #workspace[data-lab=metal] .toolStage > .toolDiagram { height:108px; }
+}

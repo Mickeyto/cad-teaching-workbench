@@ -27,7 +27,7 @@ const lesson = new Lesson($, {
     align: view => pose(focus === view ? 'iso' : view),
 });
 const studio = createStudio(() => ({model, mode, step:lesson.index, focus, cut:mode==='section'?cutting():null,
-    stop, jump:changeMode, showSection, pose, openStep:index=>{changeMode('learn'); lesson.select(index);},
+    examples:model.example?models.filter(m=>m.example):[],stop, jump:changeMode, showSection, pose, openStep:index=>{changeMode('learn'); lesson.select(index);},
     retryQuiz:position=>{question=Number.isSafeInteger(position)&&position>=0?position:0;exercise();changeMode('quiz');}}));
 $('openExam').onclick=()=>studio.open('paper');
 $('openReview').onclick=()=>studio.open('review');
@@ -287,6 +287,9 @@ function selectModel(index, variantIndex = -1, nextMode = null) {
     $('sidePose').textContent = model.plan ? '左立面' : model.third ? '右视' : '左视';
     $('sourceBtn').hidden = !model.pages?.length;
     $('notesBtn').hidden = !model.notes?.length;
+    $('specialLab').hidden=!(model.components||model.sheet);
+    $('specialLab').textContent=model.components?'装配爆炸图':'钣金折弯';
+    $('specialLab').onclick=()=>studio.open(model.components?'assembly':'metal');
     axis = model.plan ? 2 : 0;
     cutFraction = model.plan ? (model.plan.at - model.lo[2]) / model.size[2] : 0.5;
     question = score = total = 0;

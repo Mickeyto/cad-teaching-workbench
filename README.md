@@ -2,7 +2,7 @@
 
 **选中技能，上传工程图，点击发送。无需编写提示词。** 从制图课本上的组合体到桥涵断面、木作详图和房屋平面图，只要图上能读出形体，Agent 就会按图生成一份可以**旋转、分步搭建、剖切和做读图练习**的离线网页。
 
-[下载 14 个互动示例](https://github.com/Mickeyto/cad-teaching-workbench/releases/latest/download/workbench.html) · [下载 Skill 安装包](https://github.com/Mickeyto/cad-teaching-workbench/releases/latest/download/cad-teaching-workbench.zip) · [查看发布记录](https://github.com/Mickeyto/cad-teaching-workbench/releases)
+[下载已发布的互动示例](https://github.com/Mickeyto/cad-teaching-workbench/releases/latest/download/workbench.html) · [下载 Skill 安装包](https://github.com/Mickeyto/cad-teaching-workbench/releases/latest/download/cad-teaching-workbench.zip) · [查看发布记录](https://github.com/Mickeyto/cad-teaching-workbench/releases)
 
 ![阶梯槽座，左侧为四孔实体，右侧为沿前排孔心切开的剖视图](docs/part.png)
 
@@ -92,8 +92,10 @@ Agent 负责识图、读尺寸和写建模规格。生成器用同一个实体�
 | 管件、套筒、容器剖面 | 用轴线和内外径重建回转体，检查变径和流道 |
 | 家具板件、木作榫卯详图 | 对照板厚与槽深，分清盲榫眼和贯穿孔 |
 | 建筑平面、立面、剖面与节点详图 | 结合图纸定位墙柱、楼板、门窗、房间和标高。有依据时可补楼梯、阳台与局部矮墙 |
-| 装配图、分解图 | 分别建立能辨认的单个构件，解释相对位置。当前不模拟整机装配运动 |
-| 已有单实体 STEP | 直接观察实体、正投影和动态剖切。原始建模历史需要另行提供 |
+| 装配图、分解图 | 根据件号分件建模，按顺序分开、隐藏或单独观察，学习位置关系 |
+| 等宽钣金件 | 逐道折弯、对照中性层展开长和中心线，输出成形 STEP 及展开 DXF |
+| 点线面、截交和相贯题 | 调整坐标、倾角及偏心距，观察投影与轨迹。给定轮廓还可反求多种方格体 |
+| 已有单实体或多实体 STEP | 直接观察实体、正投影和动态剖切。原始建模历史需要另行提供 |
 | 无标注的单个等厚轮廓 | 可在网页中用「换张图纸」试做等厚板，内部闭环按通孔处理 |
 
 在示例中选择「双孔箱涵」「同心异径管」或「木作榫眼」，试试沿不同方向剖切。只有连接符号的电路原理图、流程图或管线系统图还需要补充实体视图或截面，才能可靠地还原外形。

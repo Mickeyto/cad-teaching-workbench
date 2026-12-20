@@ -44,7 +44,7 @@ def poster(model: dict, destination: Path) -> None:
     axis, station = _station(model)
     width, height = 1472, 1056
     data = {
-        key: model[key] for key in ("lo", "hi", "third", "vertices", "faces", "tags", "plan") if key in model
+        key: model[key] for key in ("lo", "hi", "third", "vertices", "faces", "tags", "plan", "components") if key in model
     }
     data["steps"] = [{"after": s["after"]} for s in model.get("steps", [])]
     request = {"model": data, "width": width, "height": height, "axis": axis, "station": station}

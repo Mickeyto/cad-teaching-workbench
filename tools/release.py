@@ -25,6 +25,8 @@ FILES = {
         "studio.pdf",
     ],
     "assets/examples": [
+        "sleeve_assembly.json",
+        "u_channel.json",
         "box_culvert.json",
         "flange.json",
         "mortise.json",
@@ -37,6 +39,8 @@ FILES = {
     ],
     "assets/fonts": ["NotoSansCJKsc-Regular-GB2312.otf", "OFL.txt", "SOURCE.md"],
     "scripts": [
+        "assemblies.py",
+        "sheet_metal.py",
         "checks.py",
         "geometry.py",
         "dwellings.py",

@@ -218,7 +218,13 @@ def attach_lesson(model: dict, data: dict, stages: list) -> None:
             "view": view,
             **{k: step[k] for k in ("pin", "page", "frame", "cut") if k in step},
         }
-        if index + 1 < len(stages):
+        if model.get("components"):
+            item["assemblyCount"] = index + 1
+        elif model.get("sheet"):
+            if index + 1 < len(stages):
+                box = shape.bounding_box()
+                item["mesh"] = {**mesh(shape), "lo": list(box.min), "hi": list(box.max)}
+        elif index + 1 < len(stages):
             item["mesh"] = mesh(shape)
             item["mesh"]["tags"] = _face_origins(shape, item["mesh"], history)
             history.append(BRepClass3d_SolidClassifier(shape.wrapped))

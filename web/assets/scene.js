@@ -36,11 +36,22 @@ const preparedSteps = new WeakMap();
 
 /** 中间实体沿用完整实体的坐标框，进退步骤时保持比例不变。 */
 export function stageBody(model, index) {
+    const step=model.steps?.[index];
+    if(step?.assemblyCount && index+1<model.components.length) {
+        if(!preparedSteps.has(step)){
+            const meta=model.components[index];
+            const count=meta.facesUntil;
+            const stage={...model,vertices:model.vertices.slice(0,meta.verticesUntil),faces:model.faces.slice(0,count),
+                normals:model.normals.slice(0,count),tags:model.tags.slice(0,count),reference:model};
+            preparedSteps.set(step,stage);
+        }
+        return preparedSteps.get(step);
+    }
     const raw = model.steps?.[index]?.mesh;
     if (!raw) return model;
     if (!preparedSteps.has(raw)) {
-        const value = prepare({...raw, lo: model.lo, hi: model.hi, plan: model.plan});
-        value.reference = model;
+        const value = prepare({...raw, lo:raw.lo||model.lo, hi:raw.hi||model.hi, plan: model.plan});
+        if(!raw.lo)value.reference = model;
         preparedSteps.set(raw, value);
     }
     return preparedSteps.get(raw);
@@ -152,13 +163,16 @@ function steel(n, axes) {
 function shade(model, normal, i, axes, selected) {
     const steelColor = steel(normal, axes), group = model.tags?.[i];
     const tint = selected !== undefined && selected === group;
-    if (!tint && !model.plan) return steelColor;
-    const material = tint ? [251, 155, 68] : [[204, 183, 150], [176, 202, 221], [137, 175, 203],
+    const palette=model.tints || (model.components ? componentColors : null);
+    if (!tint && !model.plan && !palette) return steelColor;
+    const material = tint ? [251, 155, 68] : palette ? palette[group%palette.length] : [[204, 183, 150], [176, 202, 221], [137, 175, 203],
         [215, 184, 148], [115, 187, 193], [193, 162, 119]][['slab','exterior','inside','doors','windows','details'].indexOf(
             (model.reference || model).steps?.[group]?.after)] || [181, 202, 219];
     const softness = 0.3 + steelColor[1] / 220;
     return material.map((v, j) => v * softness + (j === 2 ? 15 : 7));
 }
+
+export const componentColors=[[93,148,213],[72,177,174],[234,177,89],[167,142,201],[203,132,124],[123,166,106],[140,164,190]];
 
 /** 检测表面折角和深度突变，抑制共面三角边以及圆柱表面的镶嵌线。 */
 function boundary(i, j, ids, depth, normals) {

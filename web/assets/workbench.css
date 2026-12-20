@@ -110,7 +110,7 @@ input[type=checkbox] { margin: 0; width: 15px; height: 15px; }
 .dim { stroke: #6684ad; }
 .link { stroke: #e6752e; stroke-dasharray: 5 3; stroke-width: 1.4; }
 .pin { fill: #fc7b2c; stroke: white; stroke-width: 1.6; }
-text { text-anchor: middle; font-size: 13px; fill: var(--muted); }
+text:where(:not([fill])) { text-anchor: middle; font-size: 13px; fill: var(--muted); }
 .caption, .measure, .degree { paint-order: stroke; stroke: white; stroke-width: 6px; stroke-linejoin: round; }
 .measure, .degree { fill: #486f9f; font-size: 12px; }
 .projection { cursor: pointer; }

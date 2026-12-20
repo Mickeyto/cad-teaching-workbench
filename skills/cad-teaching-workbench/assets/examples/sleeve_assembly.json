@@ -1,0 +1,33 @@
+{
+  "kind": "assembly",
+  "name": "轴套装配",
+  "components": [
+    {"name":"带肩轴","explode":[0,0,0],"features":[
+      {"type":"cylinder","diameter":58,"length":8,"center":[0,0,4]},
+      {"type":"cylinder","diameter":22,"length":53,"center":[0,0,34.5]}
+    ]},
+    {"name":"隔套","origin":[0,0,26],"explode":[0,0,55],"features":[
+      {"type":"cylinder","diameter":38,"length":36},
+      {"type":"hole","diameter":24,"axis":"z","positions":[[0,0]],"through":true}
+    ]},
+    {"name":"垫圈","origin":[0,0,46.5],"explode":[0,0,74],"features":[
+      {"type":"cylinder","diameter":44,"length":5},
+      {"type":"hole","diameter":24,"axis":"z","positions":[[0,0]],"through":true}
+    ]},
+    {"name":"压环","origin":[0,0,52.5],"explode":[0,0,92],"features":[
+      {"type":"cylinder","diameter":36,"length":7},
+      {"type":"hole","diameter":24,"axis":"z","positions":[[0,0]],"through":true}
+    ]}
+  ],
+  "teaching_notes":["同轴叠装的教学简图，省略紧固及防松结构。隔套内孔与轴之间留有径向 1 mm 的示意间隙。"],
+  "guide":[
+    {"after":1,"title":"从带肩轴开始","text":"轴的外径为 22，下端直径 58 的轴肩给隔套定位。先找轴线，再看各个台阶。","cut":["x",0]},
+    {"after":2,"title":"放上隔套","text":"隔套高 36，内径 24。它从 Z = 8 的轴肩一直延伸到 Z = 44。试着水平剖开，找出间隙。","cut":["z",26],"view":"top"},
+    {"after":3,"title":"垫圈比隔套宽多少","text":"垫圈外径 44，隔套外径 38。两侧各伸出 3。","cut":["y",0]},
+    {"after":4,"title":"压环和垫圈怎样叠放","text":"压环坐在垫圈上方。打开装配爆炸图，分开观察四个部件，再按顺序组装。","cut":["x",0]}
+  ],
+  "questions":[
+    {"ask":"轴直径为 22 mm，隔套内径为 24 mm。同轴时单边间隙多大？","options":["1 mm","2 mm","4 mm"],"answer":1,"why":"直径差 2 mm 在轴的两侧平分。","cut":["z",26],"slice":true},
+    {"ask":"哪个部件直接接触轴肩上表面？","options":["压环","垫圈","隔套"],"answer":3,"why":"隔套的下端面位于 Z = 8 mm，与轴肩上表面相接。","cut":["y",0]}
+  ]
+}

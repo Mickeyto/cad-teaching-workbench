@@ -65,7 +65,22 @@ def from_spec(data: dict) -> tuple[dict, object]:
         from geometry import lesson
 
         return lesson(data), None
-    if data.get("kind") == "floor_plan":
+    if data.get("kind") == "assembly":
+        from assemblies import assembly_lesson, components_from_spec
+
+        model, part = assembly_lesson(data, components_from_spec(data))
+    elif data.get("kind") == "sheet_metal":
+        from sheet_metal import material_groups, metal_stages
+
+        if data.get("projection", "first") not in ("first", "third"):
+            raise ValueError("projection 应为 first 或 third。")
+        sheet, stages = metal_stages(data)
+        part = stages[-1][3]
+        model = teaching_model(part, data["name"], spec=data, third=data.get("projection") == "third",
+                               warnings=[*notes, "展开依据给定的 K 因子，未校准具体材料、回弹和模具。"])
+        model["sheet"] = sheet
+        model["tags"] = material_groups(sheet, model)
+    elif data.get("kind") == "floor_plan":
         from dwellings import build_floor
 
         floor = build_floor(data)
@@ -82,7 +97,8 @@ def from_spec(data: dict) -> tuple[dict, object]:
         model = teaching_model(
             part, data["name"], spec=data, third=data.get("projection") == "third", warnings=notes
         )
-    attach_lesson(model, data, stages)
+    if data.get("kind") != "assembly":
+        attach_lesson(model, data, stages)
     if dimensions := inspect_dimensions(model, data):
         model["dimensions"] = dimensions
         for row in dimensions:
@@ -195,7 +211,14 @@ def generate(args: argparse.Namespace) -> None:
     elif args.step:
         from build123d import import_step
 
-        models = [teaching_model(import_step(str(args.step)), args.step.stem)]
+        shape = import_step(str(args.step))
+        if len(shape.solids()) > 1:
+            from assemblies import assembly_lesson, components_from_step
+
+            result, _ = assembly_lesson({"name": args.step.stem}, components_from_step(shape), imported=True)
+            models = [result]
+        else:
+            models = [teaching_model(shape, args.step.stem)]
     else:
         models = demo_models()
     if args.source or args.plate:
@@ -207,8 +230,16 @@ def generate(args: argparse.Namespace) -> None:
     if part is not None:
         from build123d import export_step
 
-        if not export_step(part, str(out / "model.step")):
+        if models[0].get("components"):
+            from assemblies import export_components
+
+            export_components(part, out / "model.step")
+        elif not export_step(part, str(out / "model.step")):
             raise ValueError("STEP 导出失败。")
+        if models[0].get("sheet"):
+            from sheet_metal import export_blank
+
+            export_blank(models[0]["sheet"], out / "flat-pattern.dxf")
         destination = out / ("floor.json" if "plan" in models[0] else "part.json")
         if not args.spec or args.spec.resolve() != destination:
             destination.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf8")
@@ -249,7 +280,7 @@ def main() -> None:
     mode.add_argument("--inspect", type=Path, help="提取二维图纸的读图信息与预览")
     mode.add_argument("--plate", type=Path, help="单轮廓等厚板件的二维图片或 DXF")
     mode.add_argument("--spec", type=Path, help="由 Agent 读图复原的实体或楼层 JSON")
-    mode.add_argument("--step", type=Path, help="单个现有 STEP 零件")
+    mode.add_argument("--step", type=Path, help="STEP 零件或多实体装配")
     mode.add_argument("--demo", action="store_true", help="生成工程制图示例课堂")
     mode.add_argument("--doctor", action="store_true", help="检查当前环境能否运行")
     mode.add_argument("--setup", action="store_true", help="在工作目录 .venv/cad-classroom 中安装依赖")

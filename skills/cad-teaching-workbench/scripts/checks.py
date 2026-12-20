@@ -55,7 +55,8 @@ def circles(body):
 
 
 # 仅限规格内的几何字段，不解析脚本或 Python 表达式。
-_FIELDS = {"features", "wall_height", "slab_thickness", "cut_height", "axes", "exterior_wall",
+_FIELDS = {"features", "components", "width", "thickness", "bends", "straights", "k_factor",
+           "wall_height", "slab_thickness", "cut_height", "axes", "exterior_wall",
            "walls", "openings", "columns", "slab_openings", "extras", "outline", "sheet_metal"}
 
 
