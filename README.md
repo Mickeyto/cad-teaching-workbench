@@ -1,20 +1,34 @@
 # CAD Teaching Workbench · 工程制图三维教具
 
-**选中技能，上传工程图，点击发送。无需编写提示词。** 从制图课本上的组合体到桥涵断面、木作详图和房屋平面图，只要图上能读出形体，Agent 就会按图生成一份可以**旋转、分步搭建、剖切和做读图练习**的离线网页。
+**选中技能，上传工程图，点击发送。无需编写提示词。** 从制图课本上的组合体到桥涵断面、木作详图和房屋平面图，只要图上能读出形体，Agent 就会按图生成一份离线网页。你可以旋转模型、分步搭建、剖切量尺寸，也可以跟着每一笔的命令画出投影图。
 
-[下载已发布的互动示例](https://github.com/Mickeyto/cad-teaching-workbench/releases/latest/download/workbench.html) · [下载 Skill 安装包](https://github.com/Mickeyto/cad-teaching-workbench/releases/latest/download/cad-teaching-workbench.zip) · [查看发布记录](https://github.com/Mickeyto/cad-teaching-workbench/releases)
+**[下载 v1.6.0 技能安装包](https://github.com/Mickeyto/cad-teaching-workbench/releases/download/v1.6.0/cad-teaching-workbench.zip)** · [直接体验 16 个离线示例](https://github.com/Mickeyto/cad-teaching-workbench/releases/download/v1.6.0/workbench.html) · [安装说明](#安装) · [版本说明与课堂练习](docs/versions.md)
 
 ![阶梯槽座，左侧为四孔实体，右侧为沿前排孔心切开的剖视图](docs/part.png)
 
 **先试一道题。** 俯视图有四个圆，为什么主视图只看得到两组孔壁虚线？用浏览器打开下载的 `workbench.html`，在「阶梯槽座」里点原图上的 **3**，再点「切开看看」。切面在 Y = −14 mm 时穿过前排两个孔。改成 0，再改成 14，就能看出哪些孔从正面看会重合。
 
-**当前开发版本为 v1.6.0。** 本地构建的安装包是 `dist/cad-teaching-workbench.zip`，配套示例是 `dist/workbench.html`。上方的 GitHub 链接指向最近一次公开发布。各版本功能及操作步骤见[版本说明](docs/versions.md)。
+## v1.6.0 可以练什么
+
+下载 `workbench.html` 后用浏览器打开。下面的练习都能离线完成，学生端只需这一个文件。
+
+| 想学什么 | 在示例中这样试 |
+| --- | --- |
+| 跟着画第一笔 | 选择「阶梯槽座 → 课堂工具 → CAD 跟画」，点「输入练习」。逐项练习选图层、输入命令和坐标，再下载分步 DXF 对照。[查看第一笔图解](docs/versions.md#跟画第一笔) |
+| 读懂孔和剖面 | 在「测量复核」中量出孔径，再把孔径从 10 改为 16 mm，观察三视图。进入「剖切演示」试试斜切。 |
+| 对照门窗与房间 | 选择「一室一厅住宅 → 平立面图 → 放大平面图」，查看门扇开启方向。小屏上可以放大看房名。 |
+| 练画法几何和补图 | 在「课堂工具」里改变圆柱截面倾角，观察截交线，再试「补视图」「剖切挑战」「自动组卷」和「错题本」。 |
+| 看清装配与折弯 | 选择「轴套装配」逐件拆开，或打开「U 形折弯槽」对照平板展开图和两次折弯后的形状。 |
+
+实际使用 CAD 时，从「全部分步 ZIP」里取出对应视图的 `0000-start.dxf`，按同一目录的 `instructions.txt` 跟画。网页可以检查模拟输入，不会操作你的 CAD。分步图练习投影轮廓和线型，完整尺寸、图框和建筑门扇符号需另行绘制。
 
 ## 安装
 
 只看示例时，用浏览器打开 `workbench.html` 即可。要**用自己的图纸生成课件**，请在本机准备好 Python 3.11–3.14，再按所用的 Agent 选择下面一种安装方式。首次运行时，Agent 会检查 CAD 依赖。缺少依赖时，需要允许它联网安装到当前工作目录的 `.venv/cad-classroom`。
 
-已安装旧版的用户，请先更新技能，再新开对话试试[只发图纸](#只发图纸生成课件)。手动安装时请更新整个技能目录，保留自己修改过的文件副本。
+**从旧版升级**时，请从 [v1.6.0 发布页](https://github.com/Mickeyto/cad-teaching-workbench/releases/tag/v1.6.0) 下载 `cad-teaching-workbench.zip`。手动安装前先备份自己修改的文件，再更新整个技能目录。解压后应能在 `cad-teaching-workbench/SKILL.md` 标题看到 `v1.6.0`。新开对话，试试[只发图纸](#只发图纸生成课件)。已生成的 HTML 是独立文件，想在旧课件中使用新功能，可以请 Agent 用原规格和图纸重新生成。
+
+发布页的 `workbench.html` 是示例课件，`SHA256SUMS.txt` 用来校验示例和技能包。安装时请选择 `cad-teaching-workbench.zip`，GitHub 自动提供的 `Source code` 压缩包包含整个开发仓库。
 
 ### 在 Codex 中安装
 
@@ -24,7 +38,7 @@
 $skill-installer 请安装 https://github.com/Mickeyto/cad-teaching-workbench/tree/main/skills/cad-teaching-workbench
 ```
 
-也可以解压 [Skill 安装包](https://github.com/Mickeyto/cad-teaching-workbench/releases/latest/download/cad-teaching-workbench.zip)，将整个 `cad-teaching-workbench` 文件夹放入 Codex 的技能目录。安装后检查入口文件的位置。
+也可以解压 [Skill 安装包](https://github.com/Mickeyto/cad-teaching-workbench/releases/download/v1.6.0/cad-teaching-workbench.zip)，将整个 `cad-teaching-workbench` 文件夹放入 Codex 的技能目录。安装后检查入口文件的位置。
 
 | 系统 | 入口文件 |
 | --- | --- |
@@ -33,7 +47,7 @@ $skill-installer 请安装 https://github.com/Mickeyto/cad-teaching-workbench/tr
 
 ### 在 WorkBuddy 桌面端安装
 
-1. 下载 [cad-teaching-workbench.zip](https://github.com/Mickeyto/cad-teaching-workbench/releases/latest/download/cad-teaching-workbench.zip)，保留 ZIP 文件，无需解压。
+1. 下载 [cad-teaching-workbench.zip](https://github.com/Mickeyto/cad-teaching-workbench/releases/download/v1.6.0/cad-teaching-workbench.zip)，保留 ZIP 文件，无需解压。
 2. 打开 WorkBuddy，点击左侧 **专家·技能·连接器**，选择 **技能**。
 3. 点击 **添加技能 → 上传技能**，选中刚下载的 ZIP。导入后，在 **已安装** 中确认 `cad-teaching-workbench` 已启用。
 4. 新建本地任务，在[对话框中选择技能](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Task-Bar) `cad-teaching-workbench`，附上图纸并点击发送。
@@ -79,8 +93,6 @@ Agent 负责识图、读尺寸和写建模规格。生成器用同一个实体�
 ![楼梯间和阳台，剖开后能看见楼板留洞、两跑楼梯和下层平台](docs/stairwell.png)
 
 在「楼梯间与阳台」中，转到左立面找上、下两块平台。打开「剖切演示」，选 X 轴并输入 1800，再数第一跑的踏步。想看窗台与栏板的区别，可以把 Z 轴切面从 1200 降至 500。
-
-房间较多时，打开「平立面图 → 放大平面图」，可单独查看房名和门窗符号。用加减按钮缩放，点百分比还原。要照着模型画图，进入「课堂工具 → CAD 跟画」，选择平面图或立面图，从空白模板开始按提示输入命令。点「全部分步 ZIP」可下载每一笔完成时的 DXF。
 
 ## 支持范围
 
@@ -134,7 +146,13 @@ npm test
 python3 tools/release.py
 ```
 
-要同时生成安装包、配套示例和校验清单，运行 `.venv/cad-classroom/bin/python tools/classroom_release.py --out dist`。脚本会解压刚构建的安装包并用它生成全部示例。
+要同时生成安装包、配套示例和校验清单，运行 `.venv/cad-classroom/bin/python tools/classroom_release.py --out dist`。脚本会解压刚构建的安装包并用它生成全部示例。本机已装好 Playwright 对应的 Chromium 时，可用 `npm run test:browser` 验证示例页。
+
+下面的命令用随包规格生成「阶梯槽座」单课件和 `cad-steps.zip`，需要 Node.js。多示例模式 `--demo` 下，请从网页中选定模型再下载分步图纸。
+
+```sh
+python3 skills/cad-teaching-workbench/scripts/workbench.py --spec skills/cad-teaching-workbench/assets/slot.json --source skills/cad-teaching-workbench/assets/slot.png --out output/slot --cad-steps
+```
 
 </details>
 

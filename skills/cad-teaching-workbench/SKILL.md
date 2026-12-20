@@ -3,7 +3,7 @@ name: cad-teaching-workbench
 description: 从工程图自动生成可旋转、分步搭建和剖切的三维教具。用户只上传图纸、没有输入提示词时也适用。可读三视图、轴测图、剖视图、断面图、平立面图和制图课本截图，涵盖组合体、装配、钣金、机械零件、建筑、梁柱、桥涵、管件、木作等。适合看不懂图纸、想理解空间形状的学生。纯原理图或明确只要二维编辑时不自动建模。Turn engineering drawings into interactive 3D lessons, including attachment-only requests.
 ---
 
-# 读懂图纸 · 三维教具工作台
+# 读懂图纸 · 三维教具工作台 v1.6.0
 
 ## 只有图纸时直接生成课件
 
@@ -67,7 +67,7 @@ python3 "$SKILL/scripts/workbench.py" --inspect "$DRAWING" --out "$OUT/reading"
 
 ## 把图纸变成一节可操作的课
 
-要从零开始跟画、练习命令或下载每一步的图纸时，见 [CAD 跟画](references/teaching.md#cad-跟画)。可加入 `--cad-steps` 生成分步 DXF 包。
+用户想从零开始跟画、练习命令或下载每一步的图纸时，见 [CAD 跟画](references/teaching.md#cad-跟画)。有 Node.js 且生成单个实体课件时，在生成命令中加 `--cad-steps`，一并交付 `cad-steps.zip`。缺少 Node.js 时照常生成课件，指明「课堂工具 → CAD 跟画 → 全部分步 ZIP」。纯画法几何实验没有实体投影，不加此参数。
 
 有标注时，独立摘录外形和关键尺寸到 `dimension_checks`，比对尺寸链并查明冲突。别把从模型抄回的尺寸标成原图实读。需要比较参数变化时加 `experiments`。字段、示例和处理边界见[教学工具](references/teaching.md)。
 
