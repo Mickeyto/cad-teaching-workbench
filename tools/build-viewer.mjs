@@ -20,7 +20,8 @@ async function compile(input, platform) {
 }
 
 const license = await readFile('node_modules/three/LICENSE', encoding);
-const css = await readFile('web/assets/workbench.css', encoding);
+const css = (await Promise.all(['workbench', 'labs'].map(name =>
+    readFile('web/assets/' + name + '.css', encoding)))).join('\n');
 const app = await compile('assets/app.js', 'browser');
 const template = (await readFile('web/assets/workbench.html', encoding))
     .replace('/* STYLE */', () => css)

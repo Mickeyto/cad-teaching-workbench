@@ -104,11 +104,12 @@ def _pdf(path, folder, number, detail, files, warnings):
     return "\n".join(lines)
 
 
-def _cad(path, target):
+def _cad(path, target, dimensions):
     """仅预览模型空间，提取标注和实体类型，不展开外部图片。DWG 转换在临时目录完成。"""
     import ezdxf
     from ezdxf.addons.drawing.config import Configuration, ImagePolicy
     from ezdxf.addons.drawing.matplotlib import qsave
+    from checks import cad_dimension
 
     with tempfile.TemporaryDirectory() as d:
         if path.suffix.lower() == ".dwg":
@@ -131,12 +132,15 @@ def _cad(path, target):
             raise ValueError("模型空间为空，请确认图纸是否位于布局。")
         text = []
         for item in ms:
-            if item.dxftype() in {"TEXT", "MTEXT", "ATTRIB"}:
+            if item.dxftype() in {"TEXT", "MTEXT", "ATTRIB"} and len(text) < 140:
                 text.append(item.plain_text())
             elif item.dxftype() == "DIMENSION":
-                text.append(f"标注 {item.dxf.get('text', '')} 量测 {item.get_measurement()}")
-            if len(text) >= 140:
-                break
+                row = cad_dimension(item)
+                dimensions.append(row)
+                if len(text) < 140:
+                    text.append(f"标注 {row['text']} 量测 {row.get('measured', '待核')}")
+                if len(dimensions) >= 500:
+                    break
         qsave(
             ms,
             target,
@@ -154,7 +158,7 @@ def inspect_drawing(path: Path, out: Path, pdf_page=None, detail=None) -> dict:
 
     out.mkdir(parents=True, exist_ok=True)
     ext = path.suffix.lower()
-    files, warnings = [], []
+    files, warnings, dimensions = [], [], []
     part = None
     if detail is not None:
         _frame(detail)
@@ -173,11 +177,16 @@ def inspect_drawing(path: Path, out: Path, pdf_page=None, detail=None) -> dict:
             raise ValueError("局部重绘只适用于 PDF 或图片。")
         kind = ext[1:]
         files.append(_file(out, "drawing"))
-        text = _cad(path, files[0])
+        text = _cad(path, files[0], dimensions)
+        if any(row["status"] == "different" for row in dimensions):
+            warnings.append("有手写标注与几何量测值不同，请核实比例、单位、取整和文字覆写。")
+        if len(dimensions) == 500:
+            warnings.append("只列出前 500 条尺寸标注。")
     else:
         raise ValueError("请选择 PNG、JPEG、WebP、PDF、DXF 或 DWG。")
     report = {
         "text": text,
+        "measurements": dimensions,
         "images": list(map(str, files)),
         "warnings": warnings,
         "pages": [],

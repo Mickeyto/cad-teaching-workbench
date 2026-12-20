@@ -3,6 +3,8 @@ import {alignedEdges, candidate, cutInfo, directions, locator, mm, quizGroups, s
 import {attachImporter} from './importer.js';
 import {Lesson} from './learning.js';
 import {FoldDemo} from './unfold.js';
+import {slantedPlane} from './space.js';
+import {Inspector, slantedLocator} from './inspection.js';
 
 /** 查找当前课件中固定的控件。 */
 const $ = id => document.getElementById(id);
@@ -11,7 +13,8 @@ const template = '<!doctype html>\n' + document.documentElement.outerHTML;
 const models = JSON.parse(rawData);
 const canvas = $('scene'), prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const fold = new FoldDemo($, prefersReducedMotion);
-const tabs = ['learn', 'views', 'section', 'quiz'];
+const tabs = ['learn', 'views', 'section', 'inspect', 'quiz'];
+const inspector = new Inspector(() => draw(), index => selectModel(+$('models').value, index, 'inspect'));
 let model, side, frame, pointer, point, focus, animation, spin, redrawTimer;
 let orbit = angles.iso, zoom = 1, mode = 'learn', axis = 0, sectionType = 'section';
 let cutFraction = 0.5;
@@ -40,6 +43,7 @@ function active(attribute, value) {
 
 /** 返回与当前切平面对应的投影和保留侧。 */
 function cutting() {
+    if (axis === 3) return slantedPlane(model, +$('azimuth').value, +$('elevation').value, cutFraction, $('reverse').checked);
     return cutInfo(model, axis, cutFraction);
 }
 
@@ -72,7 +76,11 @@ function draw(fast = false) {
     const cut = mode === 'section' ? cutting() :
         (model.plan && focus === 'top' && mode !== 'learn' ? horizontalCut() : null);
     const selected = learning && model.steps.length > 1 ? lesson.index : undefined;
-    frame = show(canvas, body, orbit, {cut, selected, zoom: zoom * (model.plan ? 0.91 : 0.84)}, fast);
+    const opacity = 1 - Number($('transparency').value)/100;
+    const transparentGroup = $('ghostTarget').value === '' ? undefined : Number($('ghostTarget').value);
+    frame = show(canvas, body, orbit, {cut, selected, opacity, transparentGroup, zoom: zoom * (model.plan ? 0.91 : 0.84)}, fast);
+    $('rulerMarks').hidden = mode !== 'inspect';
+    if (frame && mode === 'inspect') inspector.paint($('rulerMarks'), frame);
     const lines = $('modelEdges');
     const aligned = frame && !fast && focus && orbit === angles[focus] && body === model && (learning || mode === 'views');
     if (aligned) lines.setAttribute('viewBox', [0, 0, frame.w, frame.h].join(' '));
@@ -125,15 +133,23 @@ function projections() {
 /** 剖切位置、材料填充与后方轮廓均来自当前切平面。 */
 function section(fast = false) {
     const cut = cutting();
-    $('cutAxis').textContent = 'XYZ'[axis] + ' =';
-    $('station').value = Number(cut.at.toFixed(5));
+    const tilted = axis === 3;
+    $('tilt').hidden = !tilted;
+    $('azimuthText').textContent = $('azimuth').value+'°';
+    $('elevationText').textContent = $('elevation').value+'°';
+    $('cutAxis').textContent = tilted ? '偏移' : 'XYZ'[axis] + ' =';
+    $('station').value = Number((cut.relative ?? cut.at).toFixed(5));
     $('station').setCustomValidity('');
     $('plane').value = cutFraction * 1000;
-    $('plane').setAttribute('aria-valuetext', 'XYZ'[axis] + ' = ' + mm(cut.at) + ' mm');
-    $('locatorTitle').textContent = labelOf(cut.base) + ' · 剖切位置';
-    locator($('location'), model, cut);
-    const display = show($('cross'), model, angles[cut.view], {cut, mode: sectionType, zoom: 0.9}, fast);
-    $('cutTitle').textContent = '沿箭头' + directions[cut.view] + '看';
+    $('plane').setAttribute('aria-valuetext', $('cutAxis').textContent+' '+$('station').value+' mm');
+    $('locatorTitle').textContent = tilted ? '外形范围与斜切面 · 偏移从中心量起' : labelOf(cut.base) + ' · 剖切位置';
+    if(tilted) slantedLocator($('location'),model,cut);
+    else {
+        $('location').removeAttribute('viewBox');
+        locator($('location'), model, cut);
+    }
+    const display = show($('cross'), model, cut.orbit || angles[cut.view], {cut, mode: sectionType, zoom: 0.9}, fast);
+    $('cutTitle').textContent = tilted ? '垂直于斜切面观察' : '沿箭头' + directions[cut.view] + '看';
     $('cutText').textContent = !display?.ids.includes(-1) ? '此处未切到材料，请移动剖切面。'
         : model.plan && axis === 2 && sectionType === 'section' ?
             '橙色斜线是切到的材料。上下移动，观察墙上的门窗洞口何时出现。地面标高为 0。'
@@ -166,6 +182,10 @@ function pose(view, animate = true) {
     let goal = angles[view];
     if (view === 'iso' && model.plan) goal = [0.51, 0.79];
     if (view === 'iso' && mode === 'section' && axis === 0 && !model.third) goal = [-0.88, 0.45];
+    if (view === 'iso' && mode === 'section' && axis === 3) {
+        const [az,el] = cutting().orbit;
+        goal = [az+0.62,el*0.67+0.22];
+    }
     const start = orbit, startTime = performance.now();
     const delta = Math.atan2(Math.sin(goal[0] - start[0]), Math.cos(goal[0] - start[0]));
     /** 取较短旋转路径，尊重系统减少动态效果的选择。 */
@@ -217,7 +237,8 @@ function changeMode(nextMode) {
     $('sourceBtn').hidden = !model.pages?.length || mode === 'learn';
     $('planeView').hidden = !model.plan;
     $('topPose').textContent = model.plan && ['views', 'quiz'].includes(mode) ? '平面' : '俯视';
-    $('gesture').textContent = mode === 'views' ? '拖动旋转　滚轮缩放　点选表面追踪投影' : '拖动旋转　滚轮缩放　双击复位';
+    $('gesture').textContent = mode === 'inspect' ? '点选模型测量　拖动旋转　滚轮缩放' :
+        mode === 'views' ? '拖动旋转　滚轮缩放　点选表面追踪投影' : '拖动旋转　滚轮缩放　双击复位';
     if (mode === 'learn') lesson.update();
     if (mode === 'quiz' && !$('answers').childElementCount) exercise();
     pose('iso', false);
@@ -225,8 +246,16 @@ function changeMode(nextMode) {
 }
 
 /** 切换课件时同步建筑和机械术语，优先展示该图对应的引导步骤。 */
-function selectModel(index) {
-    model = prepare(models[index]);
+function selectModel(index, variantIndex = -1, nextMode = null) {
+    const original=models[index];
+    model = prepare(variantIndex === -1 ? original : original.variants[variantIndex].model);
+    inspector.load(model, original, variantIndex);
+    $('ghostTarget').replaceChildren(new Option('整个模型',''));
+    (model.steps||[]).forEach((step,i) => $('ghostTarget').add(new Option('仅第 '+(i+1)+' 步的表面 · '+step.title, String(i))));
+    $('ghostTarget').hidden=!model.tags || model.steps?.length < 2;
+    $('transparency').value='0';
+    $('ghost').setAttribute('aria-pressed','false');
+    $('transparencyText').textContent='0%';
     side = model.third ? 'right' : 'left';
     $('models').value = String(index);
     $('modelName').textContent = model.name;
@@ -258,7 +287,7 @@ function selectModel(index) {
     active('cut', sectionType);
     active('axis', axis);
     lesson.load(model);
-    changeMode(model.steps?.length ? 'learn' : 'views');
+    changeMode(nextMode || (model.steps?.length ? 'learn' : 'views'));
 }
 
 /** 仅在首次进入或手动按下一题时出题，去剖切或找视图不跳题，也不重复计分。 */
@@ -369,10 +398,11 @@ canvas.onpointermove = e => {
 };
 canvas.onpointerup = e => {
     if (pointer?.id !== e.pointerId) return;
-    if (!pointer.moved && frame && (mode === 'views' || mode === 'learn')) {
+    if (!pointer.moved && frame && (mode === 'views' || mode === 'learn' || mode === 'inspect')) {
         const rect = canvas.getBoundingClientRect();
         const x = (e.clientX - rect.left) / rect.width, y = (e.clientY - rect.top) / rect.height;
         if (mode === 'learn') lesson.locate(frame, x, y);
+        else if (mode === 'inspect') inspector.pick(frame,x,y);
         else {
             point = pick(model, frame, x, y);
             projections();
@@ -441,22 +471,45 @@ $('plane').oninput = () => {
 };
 $('station').onchange = () => {
     const position = $('station').valueAsNumber;
-    if (!(position > model.lo[axis] && position < model.hi[axis])) {
-        $('station').setCustomValidity('切面应在 ' + mm(model.lo[axis]) + ' 到 ' + mm(model.hi[axis]) + ' mm 之间。');
+    const cut = cutting(), [lo,hi] = cut.range || [model.lo[axis],model.hi[axis]];
+    if (!(position > lo && position < hi)) {
+        $('station').setCustomValidity('切面应在 ' + mm(lo) + ' 到 ' + mm(hi) + ' mm 之间。');
         $('station').reportValidity();
-        $('station').value = Number(cutting().at.toFixed(5));
+        $('station').value = Number((cut.relative ?? cut.at).toFixed(5));
         return;
     }
-    cutFraction = (position - model.lo[axis]) / model.size[axis];
+    cutFraction = (position - lo) / (hi - lo);
     render();
 };
 $('station').onkeydown = e => {
     if (e.key === 'Enter') $('station').blur();
 };
 $('mid').onclick = () => {
-    cutFraction = 0.5;
+    const range = cutting().range;
+    cutFraction = range ? -range[0]/(range[1]-range[0]) : 0.5;
     render();
 };
+$('azimuth').oninput = $('elevation').oninput = $('reverse').onchange = () => {
+    const range=cutting().range;
+    const d=Number($('station').value);
+    cutFraction=Math.min(.999,Math.max(.001,(d-range[0])/(range[1]-range[0])));
+    stop();
+    focus=null;
+    active('pose','');
+    const [az,el]=cutting().orbit;
+    orbit=[az+.62,el*.67+.22];
+    render(true);
+};
+$('transparency').oninput = () => {
+    $('ghost').setAttribute('aria-pressed',String(+$('transparency').value>0));
+    $('transparencyText').textContent=$('transparency').value+'%';
+    render(true);
+};
+$('ghost').onclick = () => {
+    $('transparency').value = +$('transparency').value>0 ? '0' : '72';
+    $('transparency').oninput();
+};
+$('ghostTarget').onchange=()=>draw();
 $('planeView').onclick = () => showSection(['z', model.plan.at]);
 $('backToQuiz').onclick = () => changeMode('quiz');
 $('next').onclick = () => {
@@ -471,6 +524,10 @@ document.querySelectorAll('[data-axis]').forEach(b => b.onclick = () => {
     axis = +b.dataset.axis;
     active('axis', axis);
     cutFraction = 0.5;
+    if(axis===3) {
+        const [lo,hi]=cutting().range;
+        cutFraction=-lo/(hi-lo);
+    }
     pose('iso');
     section();
 });
@@ -513,7 +570,7 @@ $('guide').onclick = () => info('怎样看懂这张图', [
     '建筑平面图表示从指定高度水平切开后向下看的结果。平面图上的圆弧表示门扇能扫过的区域。',
     '在三视图中点选一个方向，浅色虚线会叠到完整模型上，对照被挡住的轮廓。点选模型上的一个点，再用“投影展开”观察第一角投影的三张图如何摊平。标注是外形总尺寸，单位为毫米。',
     '在读图练习里先做预测，再看解释。带“剖开验证”的题可以直接跳到相应位置，试完再回到原题。',
-    '剖切演示中选择 X、Y 或 Z，拖动滑块。橙色斜线标识被切到的材料。此处演示几何切割，不处理筋板等特殊画法。',
+    '在测量复核中点模型量距离、夹角或圆边，选择透明观察的表面。在剖切演示中选择轴向或斜切，调节角度和位置。橙色斜线标识被切到的材料，不处理筋板等特殊画法。',
     '本地导入支持单轮廓黑白图片，以及由直线、圆、圆弧和直边轻量多段线组成的 ASCII DXF。图片请预先裁掉图框、标注与其他视图。',
     '要制作新课件，在 Agent 中选中 cad-teaching-workbench，直接发送工程图即可。支持从三视图、轴测图、断面图、平立面图等读出形体。课件用于空间想象练习，工程用途需要另行核实。'
 ]);

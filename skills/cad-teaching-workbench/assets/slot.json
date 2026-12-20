@@ -2,6 +2,17 @@
   "name": "阶梯槽座",
   "preview_cut": ["y", -14],
   "projection": "first",
+  "dimension_checks": [
+    {"name":"总长", "value":92, "target":"size.x", "chain":[14,64,14]},
+    {"name":"板宽", "value":54, "target":"size.y", "chain":[13,28,13]},
+    {"name":"总高", "value":30, "target":"size.z", "chain":[18,12]},
+    {"name":"槽宽", "value":36, "target":"features.1.size.0"},
+    {"name":"通孔直径", "value":10, "target":"features.2.diameter"}
+  ],
+  "experiments": [
+    {"name":"四孔直径", "targets":["features.2.diameter","features.3.diameter"], "values":[6,16]},
+    {"name":"槽宽", "targets":["features.1.size.0"], "values":[20,48]}
+  ],
   "features": [
     {
       "name": "整块方料",

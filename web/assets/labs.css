@@ -1,0 +1,62 @@
+/* 量具、实验和读数都沿用同一个模型视口。 */
+.stageTools { display:flex; gap:7px; }
+#ghost { width:40px; height:40px; }
+#ghost svg { width:21px; height:21px; }
+#ghost[aria-pressed=true], #ghost:hover { color:var(--blue); background:#e5edff; border-color:#abc5f5; }
+.identity { max-width:calc(100% - 94px); }
+#rulerMarks { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:#c44911; stroke-width:2; pointer-events:none; }
+#rulerMarks .rulerShadow { stroke:white; stroke-width:5; }
+#rulerMarks .ringOutline { stroke:#ff873d; stroke-width:3; }
+#rulerMarks text { fill:#93380d; font-weight:700; paint-order:stroke; stroke:white; stroke-width:4; }
+#tilt { display:grid; gap:7px 10px; grid-template-columns:1fr auto; }
+#tilt label { font-size:13px; gap:8px; }
+#tilt label:last-child { grid-column:2; grid-row:1 / 3; }
+#tilt output { min-width:41px; text-align:right; }
+#tilt input[type=range], .labGroup input[type=range] { flex:1; min-width:40px; margin:0; }
+#section:has(#tilt:not([hidden])) .drawingPair { grid-template-rows:minmax(0,.65fr) minmax(0,1.35fr); }
+.labPanel { overflow:auto; overscroll-behavior:contain; gap:13px; }
+.labPanel > * { flex-shrink:0; }
+.labPanel h3, .labGroup h3 { font-size:16px; }
+.subtle, .labPanel p { font-size:13px; line-height:1.65; color:var(--muted); overflow-wrap:anywhere; }
+.labGroup { display:grid; gap:11px; padding-block:14px 2px; border-top:1px solid var(--border); }
+.inlineLink { color:var(--blue); font-size:13px; background:#edf3ff; }
+.labPanel select { min-width:0; text-overflow:ellipsis; font-size:14px; }
+#variantPanel { grid-template-columns:1fr 1fr; }
+#variantPanel > :not(button) { grid-column:1 / -1; }
+.readings { padding:16px 17px; background:var(--paper); border:1px solid #e2eaf5; border-radius:10px; }
+#measurement { display:block; font-size:clamp(17px,1.45vw,24px); color:var(--blue); font-weight:680; }
+#sampleList { padding:0; margin:10px 0; list-style:none; line-height:1.9; }
+.readings .row { flex-wrap:wrap; }
+.readings .row > div { margin-left:auto; }
+.checkRow { display:grid; grid-template-columns:minmax(0,1fr) 28% 48px; gap:4px 10px; align-items:center; padding-block:9px; border-top:1px solid var(--border); }
+.checkRow span { overflow-wrap:anywhere; }
+.checkRow span small { display:block; }
+.checkRow strong { font-size:13px; text-align:right; }
+.checkRow strong[data-status=ok] { color:#047857; }
+.checkRow strong[data-status=conflict] { color:#b92d14; }
+.checkRow strong[data-status=review] { color:#94541d; }
+.checkRow > small { grid-column:1/-1; }
+#inspect input[type=range] { min-height:25px; }
+@media(min-width:851px) and (max-width:1200px){
+    nav button svg { display:none; }
+    nav { gap:2px; }
+    nav button { padding-inline:7px; font-size:14px; }
+    header { padding-inline:14px; gap:8px; }
+}
+@media(max-width:850px){
+    #ghost { width:35px; height:35px; }
+    .identity { max-width:calc(100% - 81px); }
+    nav { justify-content:space-between; }
+    .labPanel { height:auto; min-height:0; overflow:visible; }
+    #section:has(#tilt:not([hidden])) { min-height:680px; }
+}
+@media(max-width:600px){
+    nav button svg { display:none; }
+    nav button { padding-inline:3px; font-size:clamp(12px,3.4vw,14px); }
+    .stageTools { gap:4px; }
+}
+@media(max-width:399px){
+    #cutButtons button { min-width:29px; padding:0 7px; }
+    .cameraTools button { padding-inline:5px; }
+    .zoom button { padding-inline:4px; }
+}

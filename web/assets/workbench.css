@@ -252,7 +252,7 @@ input[type=number], select { background: white; border: 1px solid var(--border);
 #stepList button {
     background: #edf3fc; color: var(--blue); width: 28px; min-height: 28px; padding: 0; font-size: 13px; border-radius: 50%;
 }
-#stepList button[aria-pressed=true] { background: #c65409; color: white; }
+#stepList button[aria-pressed=true] { background: #b64c08; color: white; }
 #stepList button:hover { box-shadow: 0 0 0 2px #adc6eb; }
 #stepCount { color: var(--muted); font-size: 13px; white-space: nowrap; }
 .story { padding-top: 15px; border-top: 1px solid var(--border); }

@@ -25,6 +25,8 @@
 <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
 <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 18c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 4h4"/></symbol>
 <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/></symbol>
+<symbol id="ruler" viewBox="0 0 24 24"><path d="M2 16 16 2l6 6-14 14ZM6 12l3 3m0-6 2 2m1-5 3 3"/></symbol>
+<symbol id="xray" viewBox="0 0 24 24"><circle cx="9" cy="12" r="7"/><circle cx="15" cy="12" r="7"/><path d="m10 8 3 3m-4 0 5 5"/></symbol>
 </defs></svg>
 <header>
     <h1><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><path fill="#5587ec" d="M18 1 34 10 18 19 2 10Z"/>
@@ -34,6 +36,7 @@
         <button data-mode="learn" id="learnTab" aria-pressed="true"><svg><use href="#layers"/></svg>读图入门</button>
         <button data-mode="views" aria-pressed="false"><svg><use href="#orth"/></svg><span id="viewTab">三视图</span></button>
         <button data-mode="section" aria-pressed="false"><svg><use href="#slice"/></svg>剖切演示</button>
+        <button data-mode="inspect" aria-pressed="false"><svg><use href="#ruler"/></svg>测量复核</button>
         <button data-mode="quiz" aria-pressed="false"><svg><use href="#book"/></svg>读图练习</button>
     </nav>
     <div class="actions">
@@ -54,11 +57,15 @@
                 <button id="sourceBtn" hidden>查看原图</button>
                 <button id="notesBtn" hidden>建模说明</button>
             </div>
-            <button id="spin" class="float" title="自动旋转" aria-label="自动旋转" aria-pressed="false"><svg><use href="#rotate"/></svg></button>
+            <div class="stageTools">
+                <button id="ghost" class="float" title="半透明观察" aria-label="半透明观察" aria-pressed="false"><svg><use href="#xray"/></svg></button>
+                <button id="spin" class="float" title="自动旋转" aria-label="自动旋转" aria-pressed="false"><svg><use href="#rotate"/></svg></button>
+            </div>
         </div>
         <div class="viewport">
             <canvas id="scene" tabindex="0" aria-label="三维模型，拖动或按方向键旋转，点选表面，按加减键缩放"></canvas>
             <svg id="modelEdges" aria-hidden="true" preserveAspectRatio="none"></svg>
+            <svg id="rulerMarks" aria-hidden="true" hidden></svg>
             <span id="marker" hidden></span>
         </div>
         <div id="historyTools" class="float" hidden role="group" aria-label="三维搭建进度">
@@ -132,8 +139,13 @@
         <section id="section" class="lesson" hidden>
             <div class="lessonHead"><h2>剖切方向</h2><button id="planeView" class="linkBtn" hidden>还原平面图</button>
                 <div id="cutButtons" class="segment">
-                    <button data-axis="0">X</button><button data-axis="1">Y</button><button data-axis="2">Z</button>
+                    <button data-axis="0">X</button><button data-axis="1">Y</button><button data-axis="2">Z</button><button data-axis="3">斜切</button>
                 </div>
+            </div>
+            <div id="tilt" hidden>
+                <label>方位 <input type="range" id="azimuth" min="-180" max="180" value="35"><output id="azimuthText"></output></label>
+                <label>仰角 <input type="range" id="elevation" min="-90" max="90" value="25"><output id="elevationText"></output></label>
+                <label><input type="checkbox" id="reverse">反向</label>
             </div>
             <div class="cutControl">
                 <label id="readout"><span id="cutAxis"></span><input type="number" id="station" step="any" aria-label="剖切坐标"> mm</label>
@@ -148,6 +160,36 @@
             </div>
             <div class="hint"><svg><use href="#bulb"/></svg><div><strong id="cutTitle"></strong><p id="cutText"></p></div>
                 <button id="backToQuiz" hidden>回到原题</button></div>
+        </section>
+        <section id="inspect" class="lesson labPanel" hidden>
+            <div class="lessonHead"><h2>模型测量</h2><div id="measureTools" class="segment">
+                <button data-measure="distance" aria-pressed="true">距离</button><button data-measure="angle">夹角</button><button data-measure="diameter">直径</button>
+            </div></div>
+            <div class="readings">
+                <output id="measurement" aria-live="polite"></output>
+                <ol id="sampleList"></ol>
+                <div class="row"><label id="precisionLabel"><select id="precision" aria-label="捕捉方式">
+                    <option value="vertex">优先捕捉顶点</option><option value="center">捕捉圆心</option><option value="surface">表面自由取点</option>
+                </select></label><div><button id="rulerUndo">撤销</button><button id="clearRuler">重选</button></div></div>
+                <select id="ringList" aria-label="圆边选择" hidden></select>
+            </div>
+            <p class="subtle">测量以毫米为单位。圆心和直径来自实体圆边，网格顶点与表面取点是近似值。旋转模型可以检查选点是否被遮挡。</p>
+            <div class="labGroup">
+                <h3>透明观察</h3>
+                <label>透明度 <input type="range" min="0" max="92" step="1" value="0" id="transparency"><output id="transparencyText">0%</output></label>
+                <select id="ghostTarget" aria-label="设置透明的表面"></select>
+            </div>
+            <div id="variantPanel" class="labGroup" hidden>
+                <h3>尺寸实验</h3>
+                <select id="variantList" aria-label="对比不同尺寸"></select>
+                <p id="variantEffect" class="subtle"></p>
+                <button class="inlineLink" data-mode="views">对照投影</button>
+                <button class="inlineLink" data-mode="section">观察剖面</button>
+            </div>
+            <div class="labGroup">
+                <div class="row"><h3>图上读数与模型</h3><button id="saveChecks" class="inlineLink">导出复核规格</button></div>
+                <div id="checkRows"></div>
+            </div>
         </section>
         <section id="quiz" class="lesson" hidden>
             <div class="lessonHead"><h2 id="quizType">视图辨认</h2><span id="score"></span></div>

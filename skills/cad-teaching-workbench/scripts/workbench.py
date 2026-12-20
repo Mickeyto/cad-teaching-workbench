@@ -24,6 +24,7 @@ def rounded(point) -> list[float]:
 
 def teaching_model(part, name: str, *, spec: dict | None = None, warnings=(), third=False, plan=None) -> dict:
     """用同一有效实体生成有向三角面和正投影。保留世界坐标，便于剖切、尺寸和点位联动。"""
+    from checks import circles
     from lessons import mesh
     from orthography import views as make_views
 
@@ -40,6 +41,8 @@ def teaching_model(part, name: str, *, spec: dict | None = None, warnings=(), th
         "third": third,
         "lo": rounded(box.min),
         "hi": rounded(box.max),
+        "circles": circles(body),
+        "volume": round(body.volume, 6),
         **mesh(body),
         "views": views,
         **({"plan": plan} if plan else {}),
@@ -48,6 +51,7 @@ def teaching_model(part, name: str, *, spec: dict | None = None, warnings=(), th
 
 def from_spec(data: dict) -> tuple[dict, object]:
     """按图种构建实体、教学步骤和练习，让原图与最终投影指向相同对象。"""
+    from checks import experiments, inspect_dimensions
     from lessons import attach_lesson, mechanical_stages
 
     if not isinstance(data, dict):
@@ -75,6 +79,14 @@ def from_spec(data: dict) -> tuple[dict, object]:
             part, data["name"], spec=data, third=data.get("projection") == "third", warnings=notes
         )
     attach_lesson(model, data, stages)
+    if dimensions := inspect_dimensions(model, data):
+        model["dimensions"] = dimensions
+        for row in dimensions:
+            if row["status"] == "conflict":
+                model["notes"].append(f"尺寸待复核。{row['name']} 的图上读数、尺寸链或模型数值不一致。")
+    for name, base, value, variant in experiments(data):
+        changed, _ = from_spec(variant)
+        model.setdefault("variants", []).append({"label": name, "base": base, "value": value, "model": changed})
     return model, part
 
 
@@ -196,6 +208,10 @@ def generate(args: argparse.Namespace) -> None:
         destination = out / ("floor.json" if "plan" in models[0] else "part.json")
         if not args.spec or args.spec.resolve() != destination:
             destination.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf8")
+        if models[0].get("dimensions"):
+            (out / "dimensions.json").write_text(
+                json.dumps(models[0]["dimensions"], ensure_ascii=False, indent=2), encoding="utf8"
+            )
     (out / "workbench.html").write_text(html, encoding="utf8")
     if len(models) == 1:
         from poster import poster

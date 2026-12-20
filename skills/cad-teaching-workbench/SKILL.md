@@ -64,6 +64,8 @@ python3 "$SKILL/scripts/workbench.py" --inspect "$DRAWING" --out "$OUT/reading"
 
 ## 把图纸变成一节可操作的课
 
+有标注时，独立摘录外形和关键尺寸到 `dimension_checks`，比对尺寸链并查明冲突。别把从模型抄回的尺寸标成原图实读。需要比较参数变化时加 `experiments`。字段、示例和处理边界见[教学工具](references/teaching.md)。
+
 按“纸上看见什么、立体中是什么、换个方向如何验证”组织讲解。优先用原图的语言，初学者用短句。在顶层补 `teaching_notes` 字符串数组，列出具体假设、缺失或简化。为原图加入 `guide` 数组和有针对性的 `questions`。选择可辨的标记，避免编号挡住关键尺寸。
 
 - 每个教学点有 `title`（一个新生会问的问题）、`text`（结合图上数字和特征解释）、`view`（front、top 或对应侧视）、`after`、可选 `cut`、`page`、`pin`、`frame`。例如 `{"after":3,"title":"虚线之间是什么？","text":"从上看是圆孔，从正面看孔壁藏在材料后面。切开看中间有没有材料。","view":"top","cut":["y",0],"page":1,"pin":[53,44]}`。剖切坐标必须位于实物外形内部。

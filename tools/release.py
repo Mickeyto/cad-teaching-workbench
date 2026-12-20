@@ -11,6 +11,7 @@ SKILL = ROOT / "skills/cad-teaching-workbench"
 FILES = {
     "": ["SKILL.md"],
     "agents": ["openai.yaml"],
+    "references": ["teaching.md"],
     "assets": [
         "viewer.html",
         "bearing.json",
@@ -36,6 +37,7 @@ FILES = {
     ],
     "assets/fonts": ["NotoSansCJKsc-Regular-GB2312.otf", "OFL.txt", "SOURCE.md"],
     "scripts": [
+        "checks.py",
         "dwellings.py",
         "lessons.py",
         "measure.py",

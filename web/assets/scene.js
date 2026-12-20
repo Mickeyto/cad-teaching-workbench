@@ -11,7 +11,7 @@ export function basis([az, el]) {
 }
 
 /** 计算向量点积，用于光照和坐标变换。 */
-function dot(a, b) {
+export function dot(a, b) {
     return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
 
@@ -88,24 +88,25 @@ export function screen(model, cam, point) {
 }
 
 /** 光栅化每个三角面，按像素的真实三维位置裁掉靠观察者一侧的材料。 */
-function rasterize(model, cam, w, h, cut) {
+function rasterize(model, cam, w, h, cut, behind = null) {
     const depth = new Float32Array(w * h).fill(-Infinity);
     const ids = new Int32Array(w * h);
     const axis = cut?.axis ?? 0;
-    const limit = cut ? (cut.at - model.center[axis]) * cam.scale : 0;
-    const vx = cam.axes[0][axis], vy = cam.axes[1][axis], vz = cam.axes[2][axis];
+    const n = cut?.normal;
+    const limit = cut ? (cut.at - (n ? dot(model.center, n) : model.center[axis])) * cam.scale : 0;
+    const [vx, vy, vz] = cam.axes.map(row => n ? dot(row, n) : row[axis]);
     for (let i = 0; i < model.faces.length; i++) {
         const f = model.faces[i];
         const a = cam.coords[f[0]], b = cam.coords[f[1]], c = cam.coords[f[2]];
         const dx = b[0] - a[0], dy = b[1] - a[1], ex = c[0] - a[0], ey = c[1] - a[1];
         const det = dx * ey - dy * ex;
-        if (Math.abs(det) < 1e-8 || (!cut && det > 0)) continue;
+        if (Math.abs(det) < 1e-8 || (!cut && !behind && det > 0)) continue;
         const minX = Math.max(0, Math.ceil(Math.min(a[0], b[0], c[0])));
         const maxX = Math.min(w - 1, Math.floor(Math.max(a[0], b[0], c[0])));
         const minY = Math.max(0, Math.ceil(Math.min(a[1], b[1], c[1])));
         const maxY = Math.min(h - 1, Math.floor(Math.max(a[1], b[1], c[1])));
         const dz = b[2] - a[2], ez = c[2] - a[2];
-        const id = det > 0 ? -i - 1 : i + 1;
+        const id = det > 0 && !behind ? -i - 1 : i + 1;
         for (let y = minY; y <= maxY; y++) {
             const py = y - a[1], offset = y * w;
             for (let x = minX; x <= maxX; x++) {
@@ -114,7 +115,7 @@ function rasterize(model, cam, w, h, cut) {
                 if (u < -1e-8 || v < -1e-8 || u + v > 1.00000001) continue;
                 const d = a[2] + u * dz + v * ez;
                 const j = offset + x;
-                if (d <= depth[j]) continue;
+                if (d <= depth[j] || (behind && d >= behind[j] - 1e-3)) continue;
                 if (cut && cut.sign * ((x - cam.ox) * vx + (cam.oy - y) * vy + d * vz - limit) > 1e-7) continue;
                 depth[j] = d;
                 ids[j] = id;
@@ -122,7 +123,7 @@ function rasterize(model, cam, w, h, cut) {
         }
     }
     // 对有向闭合实体，剖后首个交点是背面意味着射线由材料内部出发。通孔中首交点为空或为正面。
-    if (cut) {
+    if (cut && !behind) {
         for (let i = 0; i < ids.length; i++) {
             if (ids[i] >= 0) continue;
             if (cut.sign * vz > 1e-7) {
@@ -168,7 +169,8 @@ function boundary(i, j, ids, depth, normals) {
 }
 
 /** 为截面填充平行斜线，剖视保留后面的可见边，断面只显示切到的材料。 */
-export function renderPixels(model, orbit, w, h, {cut, mode = 'solid', zoom = 0.8, ratio = 1, selected, fit} = {}) {
+export function renderPixels(model, orbit, w, h, {cut, mode = 'solid', zoom = 0.8, ratio = 1, selected, fit,
+    opacity = 1, transparentGroup} = {}) {
     const cam = camera(model, orbit, w, h, zoom, fit);
     const {ids, depth} = rasterize(model, cam, w, h, cut);
     const pixels = new Uint8ClampedArray(w * h * 4);
@@ -177,6 +179,15 @@ export function renderPixels(model, orbit, w, h, {cut, mode = 'solid', zoom = 0.
     const ink = isDrawing ? [26, 47, 73] : [26, 56, 92];
     const step = Math.max(1, Math.round(ratio * (isDrawing ? 0.88 : 0.55)));
     const far = Math.round(6 * ratio);
+    // 逐层剥离最近表面，保留真实的内腔轮廓。测量仍命中最靠前的表面。
+    const layers = [];
+    if (opacity < 1 && !isDrawing) {
+        for (let k = 0; k < 3; k++) {
+            const layer = rasterize(model, cam, w, h, cut, layers.at(-1)?.depth ?? depth);
+            layers.push(layer);
+            if (!layer.ids.some(Boolean)) break;
+        }
+    }
     if (mode === 'slice') {
         for (let i = 0; i < ids.length; i++) {
             if (ids[i] > 0) ids[i] = 0;
@@ -207,6 +218,28 @@ export function renderPixels(model, orbit, w, h, {cut, mode = 'solid', zoom = 0.
         pixels[k + 1] = rgb[1] * light;
         pixels[k + 2] = rgb[2] * light;
         pixels[k + 3] = 255;
+        if (layers.length && id > 0 && rgb !== ink &&
+            (transparentGroup === undefined || model.tags?.[id - 1] === transparentGroup)) {
+            let amount = 1 - opacity;
+            for (let j = 0; j < 3; j++) pixels[k+j] *= opacity;
+            for (const layer of layers) {
+                const back = layer.ids[i];
+                if (!back) break;
+                const edge = boundary(i, i-step, layer.ids, layer.depth, model.normals) ||
+                    boundary(i, i+step, layer.ids, layer.depth, model.normals) ||
+                    boundary(i, i-w*step, layer.ids, layer.depth, model.normals) ||
+                    boundary(i, i+w*step, layer.ids, layer.depth, model.normals);
+                const solid = transparentGroup !== undefined && model.tags?.[back - 1] !== transparentGroup;
+                const weight = amount * (edge || solid ? 1 : 0.27);
+                const color = edge ? ink : colors[back - 1];
+                for (let j = 0; j < 3; j++) pixels[k+j] += color[j] * weight;
+                amount -= weight;
+                if (amount < 0.001) break;
+            }
+            const alpha = 1 - amount;
+            for (let j = 0; j < 3; j++) pixels[k+j] /= alpha || 1;
+            pixels[k+3] = alpha * 255;
+        }
     }
     return {pixels, ids, depth, cam, w, h, ratio};
 }
@@ -215,7 +248,8 @@ export function renderPixels(model, orbit, w, h, {cut, mode = 'solid', zoom = 0.
 export function show(canvas, model, orbit, options, fast = false) {
     const {clientWidth: width, clientHeight: height} = canvas;
     if (!width || !height) return null;
-    const ratio = Math.min(fast ? 0.85 : 2.4, Math.sqrt((fast ? 300000 : 2500000) / (width * height)));
+    const cap = options.opacity < 1 ? (fast ? 140000 : 1060000) : (fast ? 300000 : 2500000);
+    const ratio = Math.min(fast ? 0.85 : 2.4, Math.sqrt(cap / (width * height)));
     const w = Math.max(1, Math.round(width * ratio)), h = Math.max(1, Math.round(height * ratio));
     const result = renderPixels(model, orbit, w, h, {...options, ratio});
     if (canvas.width !== w || canvas.height !== h) {
