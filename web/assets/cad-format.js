@@ -26,7 +26,9 @@ export function dxfFile(list,reference=list) {
     const height=Math.max(1,y2-y1,(x2-x1)*.8)*1.35;
     put(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1015',9,'$INSUNITS',70,4,9,'$MEASUREMENT',70,1,
         9,'$EXTMIN',10,x1,20,y1,30,0,9,'$EXTMAX',10,x2,20,y2,30,0,9,'$LTSCALE',40,Math.max(.01,height/90),
-        9,'$CLAYER',8,'VISIBLE',9,'$HANDSEED',5,'FFE000',0,'ENDSEC');
+        9,'$CLAYER',8,'VISIBLE',9,'$CELTYPE',6,'BYLAYER',9,'$CECOLOR',62,256,9,'$CELWEIGHT',370,-1,
+        9,'$ANGBASE',50,0,9,'$ANGDIR',70,0,9,'$AUNITS',70,0,9,'$LUNITS',70,2,
+        9,'$HANDSEED',5,'FFE000',0,'ENDSEC');
     put(0,'SECTION',2,'TABLES');
     table('VPORT','8',1);
     entry('VPORT','8','AcDbViewportTableRecord');

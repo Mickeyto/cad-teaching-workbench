@@ -116,7 +116,7 @@ export function blankEntities(sheet){
 
 export function guideText(plan) {
     const lines=[plan.name+' · 跟画清单','打开本文件夹的 0000-start.dxf。保留 VISIBLE、HIDDEN 和 CENTER 图层。按毫米输入世界坐标系中的绝对坐标。',
-        '切到模型空间。确认正俯视图、默认角度方向和世界坐标系，关闭动态输入。按 Esc 结束已有命令。每行只做一个动作。',''];
+        '切到模型空间。确认正俯视图、默认角度方向和世界坐标系，关闭动态输入。线型、颜色、线宽选随层（ByLayer）。按 Esc 结束已有命令。每行只做一个动作。',''];
     for(const step of plan.steps){
         lines.push(step.name);
         for(const m of plan.moves.slice(step.first,step.last+1))

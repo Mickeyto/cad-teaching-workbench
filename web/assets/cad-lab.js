@@ -169,7 +169,7 @@ export function cadLab({model,root,end}){
     const help=element('details',undefined,'cadSetup');
     help.append(element('summary','第一次跟画，先准备 CAD'),note('1. 下载空白模板。在 CAD 中打开文件，进入模型空间。每个视图单独跟画，单位为毫米。'),
         note('2. 选择世界坐标系和俯视方向。使用默认的角度设置，关闭动态输入，坐标直接敲进命令行。'),
-        note('3. 按 Esc 结束已有操作。根据当前步骤选图层。每次只输入高亮的一行，按回车确认。'),
+        note('3. 按 Esc 结束已有操作。线型、颜色、线宽选随层（ByLayer）。按步骤选图层，只输入高亮的一行，按回车确认。'),
         note('4. 浅蓝是参考底图，深色是已画部分，蓝色是本笔。可下载本笔完成图逐步比对。'));
     const files=bar(startFile,stepFile,single,combined,archive);
     if(model.sheet)files.append(action('展开 DXF',()=>save('展开图',blankEntities(model.sheet),false)));

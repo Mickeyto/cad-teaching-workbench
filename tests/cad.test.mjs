@@ -10,6 +10,7 @@ test('空白模板与阶段绘图都写出完整符号表及 AutoCAD 注册应�
         const tables=[...text.matchAll(/0\r\nTABLE\r\n2\r\n([A-Z_]+)\r\n/g)].map(m=>m[1]);
         assert.deepEqual(tables,['VPORT','LTYPE','LAYER','STYLE','VIEW','UCS','APPID','DIMSTYLE','BLOCK_RECORD']);
         assert.match(text,/AcDbRegAppTableRecord\r\n2\r\nACAD\r\n70\r\n0/);
+        assert.ok(text.includes('$CELTYPE\r\n6\r\nBYLAYER\r\n9\r\n$CECOLOR\r\n62\r\n256\r\n9\r\n$CELWEIGHT\r\n370\r\n-1'));
         const rows=text.split('\r\n');
         const ids=rows.filter((_,i)=>i%2===1&&['5','105'].includes(rows[i-1]));
         assert.ok(ids.length>20);

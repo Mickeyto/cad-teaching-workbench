@@ -233,6 +233,8 @@ def generate(args: argparse.Namespace) -> None:
         if not shutil.which("node"):
             raise ValueError("命令行生成分步 ZIP 需要 Node.js。也可在课件内的 CAD 跟画页下载。")
         payload = {k: models[0][k] for k in ("name","lo","hi","views","sheet","third") if k in models[0]}
+        if models[0].get("plan"):
+            payload["plan"] = True
         result = subprocess.run(
             ["node", SKILL / "scripts/cad-steps.mjs"],
             input=json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf8"),
