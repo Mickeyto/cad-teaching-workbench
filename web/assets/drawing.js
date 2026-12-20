@@ -70,6 +70,47 @@ export function viewShape(model, view, x, y, scale, hidden, centers = false, roo
         + drawing.visible.map(entity).join('') + signs + '</g>' + labels;
 }
 
+/** 用当前字体实际占用的空间判断房名是否重叠，位置始终锚定在原房间内。 */
+export function roomSpacing(boxes) {
+    let factor = 1;
+    const crowded = new Set();
+    for (let i = 0; i < boxes.length; i++) {
+        const a = boxes[i];
+        for (let j = 0; j < i; j++) {
+            const b = boxes[j];
+            const dx = Math.abs(a.x + a.width / 2 - b.x - b.width / 2);
+            const dy = Math.abs(a.y + a.height / 2 - b.y - b.height / 2);
+            const needed = Math.min(((a.width + b.width) / 2 + 3) / dx, ((a.height + b.height) / 2 + 2) / dy);
+            if (needed <= 1) continue;
+            factor = Math.max(factor, needed);
+            crowded.add(i);
+            crowded.add(j);
+        }
+    }
+    return {factor, crowded};
+}
+
+function spaceRoomNames(svg) {
+    const names = [...svg.querySelectorAll('.room')];
+    const {crowded} = roomSpacing(names.map(text => text.getBBox()));
+    for (const i of crowded) names[i].setAttribute('visibility', 'hidden');
+    return crowded.size;
+}
+
+/** 放大图仍用同一水平剖面。为紧邻的注记扩大图纸坐标范围，避免把字挪到隔壁房间。 */
+export function detailedPlan(svg, model, width, height) {
+    const [w, h] = model.size;
+    const k = Math.min((Math.max(80, width) - 24) / w, (Math.max(80, height) - 24) / h);
+    function draw(scale) {
+        const x = w * scale / 2 + 12, y = h * scale / 2 + 12;
+        svg.setAttribute('viewBox', [0, 0, x * 2, y * 2].join(' '));
+        svg.innerHTML = viewShape(model, 'top', x, y, scale, false, false, true);
+    }
+    draw(k);
+    const {factor} = roomSpacing([...svg.querySelectorAll('.room')].map(text => text.getBBox()));
+    if (factor > 1) draw(k * Math.min(factor * 1.05, 3));
+}
+
 /** 只标出本步骤有证据的孔口。沿孔轴观察时孔壁投成一条边，填色本身看不到。 */
 function selectedRims(model, view, index) {
     if (index === undefined || !model.spec?.features || !model.steps?.[index]) return [];
@@ -163,6 +204,7 @@ export function sheet(svg, model, {hidden, centers, guides, dims, point, focus, 
     }
     svg.setAttribute('viewBox', [0, 0, w, h].join(' '));
     svg.innerHTML = html;
+    return model.plan && rooms ? spaceRoomNames(svg) : 0;
 }
 
 /** 给剖切面选择正确的观察方向和位置图。 */
@@ -230,6 +272,8 @@ export function candidate(model, view) {
 /** 无原图时用成品的精确投影作为讲解底图，明确标为模型投影。 */
 export function lessonProjection(svg, model, view) {
     const w = Math.max(svg.clientWidth, 100), h = Math.max(svg.clientHeight, 100);
+    // 随堂练习会要求清点房名，完整参考图保留全部注记。
+    if (model.plan && view === 'top') return detailedPlan(svg, model, w, h);
     const [length, height] = sizeOf(model, view);
     const scale = Math.min((w - 52) / length, (h - 52) / height);
     svg.setAttribute('viewBox', [0, 0, w, h].join(' '));

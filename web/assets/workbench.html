@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta name="generator" content="CAD Teaching Workbench v__VERSION__">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>读图入门 · 工程制图工作台</title>
@@ -120,7 +121,10 @@
         </section>
         <section id="views" class="lesson" hidden>
             <div class="lessonHead">
-                <h2 id="projectionTitle">第一角投影</h2>
+                <div class="projectionHeading">
+                    <h2 id="projectionTitle">第一角投影</h2>
+                    <button id="expandPlan" class="linkBtn" aria-haspopup="dialog" hidden><svg><use href="#fit"/></svg>放大平面图</button>
+                </div>
                 <div class="controls">
                     <label id="hiddenLabel" title="正对模型时，图纸与模型同步显示被挡住的轮廓"><input type="checkbox" id="hidden" checked>虚线</label>
                     <label id="centerLabel" title="标出完整圆的中心线"><input type="checkbox" id="centers" checked>圆心线</label>
@@ -203,6 +207,24 @@
         </section>
     </aside>
 </main>
+<dialog id="planViewer" aria-labelledby="planTitle">
+    <div class="heading">
+        <h2 id="planTitle">平面图</h2>
+        <div class="planTools">
+            <button id="planMinus" aria-label="缩小平面图"><svg><use href="#minus"/></svg></button>
+            <button id="planFit" aria-label="还原平面图比例" title="还原平面图比例">100%</button>
+            <button id="planPlus" aria-label="继续放大平面图"><svg><use href="#plus"/></svg></button>
+            <button data-close aria-label="关闭平面图"><svg><use href="#close"/></svg></button>
+        </div>
+    </div>
+    <div id="planScroll" tabindex="0" role="region" aria-label="缩放后可滚动查看">
+        <svg id="planDetail" role="img" aria-label="水平剖切平面图"></svg>
+    </div>
+    <div class="row">
+        <label><input type="checkbox" id="planNames" checked>房间名</label>
+        <small id="planLevel"></small>
+    </div>
+</dialog>
 <dialog id="studio" aria-labelledby="toolTitle">
     <div class="studioHead">
         <button id="chapters" aria-controls="toolList" aria-expanded="false"><svg><use href="#course"/></svg>目录<svg><use href="#down"/></svg></button>

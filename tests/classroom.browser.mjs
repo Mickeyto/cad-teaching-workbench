@@ -145,7 +145,27 @@ try {
                 assert.equal((await readFile(packed)).readUInt32LE(),0x04034b50);
             }
             await close();
+            await q('#models').selectOption({label:'一室一厅住宅'});
+            await click('nav [data-mode=views]');
+            await click('#topPose');
+            await shot('residential-views');
+            await click('#expandPlan');
+            const labels=q('#planDetail .room:visible');
+            assert.equal(await labels.count(),3);
+            const size=await q('#planDetail').boundingBox();
+            await click('#planPlus');
+            assert.ok((await q('#planDetail').boundingBox()).width>=size.width*1.95);
+            await click('#planNames');
+            assert.equal(await labels.count(),0);
+            await click('#planNames');
+            await click('#planFit');
+            assert.equal((await q('#planDetail').boundingBox()).width,size.width);
+            await shot('residential-plan');
+            await click('#planViewer [data-close]');
+            assert.equal(await q('#rooms').isChecked(),true);
+            assert.equal(await q('#topPose').getAttribute('aria-pressed'),'true');
             await q('#models').selectOption({label:'轴套装配'});
+            assert.equal(await q('#expandPlan').isVisible(),false);
             await click('[data-history=build]');
             await click('#specialLab');await close();
             await q('#models').selectOption({label:'U 形折弯槽'});

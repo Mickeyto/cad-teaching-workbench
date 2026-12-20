@@ -1,5 +1,5 @@
 import {angles, basis, marker, pick, prepare, show} from './scene.js';
-import {alignedEdges, candidate, cutInfo, directions, locator, mm, quizGroups, sheet, viewName} from './drawing.js';
+import {alignedEdges, candidate, cutInfo, detailedPlan, directions, locator, mm, quizGroups, sheet, viewName} from './drawing.js';
 import {attachImporter} from './importer.js';
 import {Lesson} from './learning.js';
 import {FoldDemo} from './unfold.js';
@@ -108,7 +108,7 @@ function draw(fast = false) {
 
 /** 同步投影辅助线、观察方向提示和追踪点坐标。 */
 function projections() {
-    sheet($('sheet'), model, {hidden: $('hidden').checked, centers: $('centers').checked, guides: $('guides').checked,
+    const crowded = sheet($('sheet'), model, {hidden: $('hidden').checked, centers: $('centers').checked, guides: $('guides').checked,
         dims: $('dims').checked, rooms: $('rooms').checked, point, focus});
     $('clearPoint').hidden = !point;
     if (point) {
@@ -118,7 +118,9 @@ function projections() {
     } else if (model.plan) {
         $('insight').textContent = focus && focus !== 'iso' ? labelOf(focus) + ' · ' + directions[focus] + '看'
             : '平面图看位置，立面图看高度';
-        $('explain').textContent = model.plan.extended
+        $('explain').textContent = crowded
+            ? '离地 ' + mm(model.plan.at) + ' mm 水平剖切。缩略图省略了相邻的房名，点「放大平面图」查看完整标注。'
+            : model.plan.extended
             ? '以室内地面为零。平面在离地 ' + mm(model.plan.at) + ' mm 处切开向下看。对照立面，找出与地面有高差的构件。'
             : focus === 'front' || focus === 'left'
             ? '立面总高 ' + mm(model.size[2]) + ' mm，包含墙高 ' + mm(model.plan.wallHeight)
@@ -278,7 +280,8 @@ function selectModel(index, variantIndex = -1, nextMode = null) {
     $('viewTab').textContent = model.plan ? '平立面图' : '三视图';
     $('frontPose').textContent = model.plan ? '正立面' : '主视';
     $('hiddenLabel').hidden = $('centerLabel').hidden = Boolean(model.plan);
-    $('roomLabel').hidden = !model.plan;
+    $('expandPlan').hidden = $('roomLabel').hidden = !model.plan;
+    $('stage').classList.toggle('floor', Boolean(model.plan));
     $('unfold').hidden = Boolean(model.plan || model.third);
     $('learnTab').hidden = !model.steps?.length;
     $('sheet').setAttribute('aria-label', model.plan ? '建筑平面和立面，点按切换方向' : '三视图，点按切换方向');
@@ -562,6 +565,45 @@ $('sheet').onkeydown = e => {
         $('sheet').querySelector('[data-view="' + view + '"]').focus();
     }
 };
+
+// 大图独立缩放，不改变模型相机、主图勾选状态或当前剖切坐标。
+const planScroll = $('planScroll'), planDetail = $('planDetail');
+let planZoom = 1;
+function zoomPlan(value) {
+    const {clientWidth: w, clientHeight: h} = planScroll;
+    if (!w || !h) return;
+    const x = (planScroll.scrollLeft + w / 2) / planScroll.scrollWidth;
+    const y = (planScroll.scrollTop + h / 2) / planScroll.scrollHeight;
+    planZoom = Math.min(4, Math.max(1, value));
+    const box = planDetail.viewBox.baseVal;
+    const scale = planZoom * Math.min(w / box.width, h / box.height);
+    planDetail.style.width = Math.floor(box.width * scale) + 'px';
+    planDetail.style.height = Math.floor(box.height * scale) + 'px';
+    planScroll.scrollLeft = x * planScroll.scrollWidth - w / 2;
+    planScroll.scrollTop = y * planScroll.scrollHeight - h / 2;
+    $('planFit').textContent = Math.round(planZoom * 100) + '%';
+    $('planMinus').disabled = planZoom === 1;
+    $('planPlus').disabled = planZoom === 4;
+}
+$('expandPlan').onclick = () => {
+    if (!model.plan) return;
+    stop();
+    $('planLevel').textContent = '水平剖切　Z = ' + mm(model.plan.at) + ' mm';
+    $('planNames').checked = $('rooms').checked;
+    $('planNames').disabled = !model.plan.rooms.length;
+    $('planViewer').showModal();
+    detailedPlan(planDetail, model, planScroll.clientWidth, planScroll.clientHeight);
+    zoomPlan(1);
+};
+$('planMinus').onclick = () => zoomPlan(planZoom / 2);
+$('planPlus').onclick = () => zoomPlan(planZoom * 2);
+$('planFit').onclick = () => zoomPlan(1);
+new ResizeObserver(() => {
+    if ($('planViewer').open) {
+        detailedPlan(planDetail, model, planScroll.clientWidth, planScroll.clientHeight);
+        zoomPlan(planZoom);
+    }
+}).observe(planScroll);
 
 /** 打开课件帮助、原图或导出对话框。用户文件信息统一作为纯文本插入。 */
 function info(title, lines = []) {

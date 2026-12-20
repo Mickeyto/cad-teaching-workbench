@@ -226,6 +226,29 @@ class TeachingWorkbenchTest(unittest.TestCase):
         self.assertTrue(solid.is_inside((3000, 0, 2500)))
         self.assertTrue(result["plan"]["materials"])
 
+    def test_floor_fill_follows_connected_edges(self):
+        """剖切面的凹墙轮廓即使储存次序错开，也不应出现斜穿房间的填充。"""
+        from build123d import Polygon, Wire
+        from OCP.BRep import BRep_Builder
+        from OCP.TopoDS import TopoDS_Wire
+        from orthography import _loop
+
+        shape = Polygon((0, 0), (900, 0), (900, 300), (300, 300), (300, 1200), (0, 1200), align=None)
+        edges = shape.wire().edges()
+        builder, raw = BRep_Builder(), TopoDS_Wire()
+        builder.MakeWire(raw)
+        for i in [1, 4, 3, 5, 0, 2]:
+            builder.Add(raw, edges[i].wrapped)
+        wire = Wire(raw)
+        self.assertTrue(wire.is_closed and wire.is_valid)
+        ring = _loop(wire)
+        self.assertEqual(len(ring), 6)
+        twice_area = 0
+        for (x, y), (u, v) in zip(ring, ring[1:] + ring[:1]):
+            self.assertTrue(x == u or y == v)
+            twice_area += x * v - y * u
+        self.assertAlmostEqual(abs(twice_area) / 2, shape.area)
+
     def test_floor_rejects_contradictory_openings_and_unclosed_exterior(self):
         """墙外、重叠、超高、无闭环均不能静默补成矩形或丢失门窗。"""
         from dwellings import build_floor

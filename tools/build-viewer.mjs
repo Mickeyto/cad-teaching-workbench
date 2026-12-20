@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const skill = 'skills/cad-teaching-workbench';
 const encoding = 'utf8';
+const {version} = JSON.parse(await readFile('package.json', encoding));
 
 /** 构建为一个没有外置资源的入口，确保离线页面不依赖打包机路径。 */
 async function compile(input, platform) {
@@ -24,6 +25,7 @@ const css = (await Promise.all(['workbench', 'labs'].map(name =>
     readFile('web/assets/' + name + '.css', encoding)))).join('\n');
 const app = await compile('assets/app.js', 'browser');
 const template = (await readFile('web/assets/workbench.html', encoding))
+    .replace('__VERSION__', version)
     .replace('/* STYLE */', () => css)
     .replace('/* THREE_LICENSE */', () => license)
     .replace('/* CODE */', () => app.replaceAll('</script', '<\\/script'));

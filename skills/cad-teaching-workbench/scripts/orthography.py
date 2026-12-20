@@ -5,7 +5,8 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 
-from build123d import GeomType, Keep, Plane
+from build123d import GeomType, Keep, Plane, Vertex
+from OCP.BRepTools import BRepTools_WireExplorer
 
 VIEWS = {
     "front": ((0, -1, 0), (0, 0, 1)),
@@ -116,9 +117,18 @@ def _drawing(shape, view, show_hidden):
 
 def _loop(wire):
     """沿封闭外轮廓或内环顺序采样，供 SVG 使用奇偶规则表达实心与孔隙。"""
-    if all(e.geom_type == GeomType.LINE for e in wire.edges()):
-        return [_xy(v) for v in wire.vertices()]
-    return [_xy(p) for p in wire.positions(deflection=0.15)]
+    edges = wire.edges()
+    if any(e.geom_type != GeomType.LINE for e in edges):
+        return [_xy(p) for p in wire.positions(deflection=0.15)]
+    # 布尔剖切后的顶点枚举顺序不保证相邻。按实际连通的边逐个取起点，避免填充跨过房间。
+    walker = BRepTools_WireExplorer(wire.wrapped)
+    points = []
+    while walker.More():
+        points.append(_xy(Vertex(walker.CurrentVertex())))
+        walker.Next()
+    if len(points) != len(edges):
+        raise ValueError("未能遍历完整的水平剖面边界，请检查墙柱交接或调整切面高度。")
+    return points
 
 
 def _cut_floor(body, plan):

@@ -264,6 +264,27 @@ input[type=number], select { background: white; border: 1px solid var(--border);
 #goSection { margin: 0; font-size: 14px; }
 .room { fill: #274962; font-size: 11.5px; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: white; stroke-width: 2px; }
 .symbols { stroke: #416f9e; stroke-width: 1.2; }
+.projectionHeading, .planTools { display: flex; align-items: center; }
+.projectionHeading { gap: 10px; }
+#expandPlan { padding-inline: 8px; gap: 5px; border: 1px solid #cbdcf8; min-height: 32px; }
+#expandPlan svg { width: 16px; height: 16px; }
+#views .lessonHead { flex-wrap: wrap; }
+#planViewer { width: min(96vw, 1150px); height: min(92dvh, 1100px); padding: 16px; }
+#planViewer[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 12px; }
+#planViewer .heading { gap: 4px; }
+.planTools button { color: var(--blue); padding-inline: 8px; }
+#planFit { min-width: 58px; }
+#planScroll { display: flex; min-width: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: 8px; }
+#planDetail { flex: none; margin: auto; }
+#planDetail .room { font-size: 14px; stroke-width: 3px; }
+#planViewer:has(#planNames:not(:checked)) .room { visibility: hidden; }
+@media (max-width: 515px) {
+    #planViewer { padding: 10px; }
+    #planViewer .row { gap: 5px; font-size: 13px; }
+    #planLevel { font-size: 12px; }
+    #views .lessonHead:has(#expandPlan:not([hidden])) { flex-direction: column; align-items: stretch; flex-shrink: 0; gap: 7px; }
+    #views .controls { justify-content: space-between; }
+}
 #answers.textAnswers { display: flex; flex-direction: column; justify-content: center; gap: 12px; }
 #answers.textAnswers button { align-items: flex-start; text-align: left; padding: 14px 18px; min-height: 52px; font-size: 16px; }
 #inputTitle + button { margin-left: auto; }

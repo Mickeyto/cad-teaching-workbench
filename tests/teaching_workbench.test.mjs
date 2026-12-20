@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {dxf, plate, trace, validate} from '../web/assets/profiles.js';
 import {angles, marker, pick, pickStep, prepare, renderPixels, stageBody} from '../web/assets/scene.js';
-import {alignedEdges, cutInfo, projectPoint, quizGroups, viewName, viewShape} from '../web/assets/drawing.js';
+import {alignedEdges, cutInfo, projectPoint, quizGroups, roomSpacing, viewName, viewShape} from '../web/assets/drawing.js';
 import {projectionPlanes} from '../web/assets/unfold.js';
 
 /** 生成带矩形通孔的实物，截面中心射线应穿过孔并遇到后壁。 */
@@ -177,4 +177,14 @@ test('建筑水平剖面保留门窗符号并安全显示房名，立面不重�
     assert.match(html, /0,0 22,14/);
     assert.doesNotMatch(viewShape(model, 'front', 0, 0, 1, false, false, true), /房间/);
     assert.equal(viewName(model, 'top'), '平面图');
+});
+
+test('密集平面图只在缩略图中省略互相遮挡的房名，放大后保持原来的注记中心', () => {
+    const box = (x, y) => ({x:x-12, y:y-6, width:24, height:12});
+    const spaces = [[10, 0], [30, 0], [55, 80], [10, 37]];
+    const {crowded, factor} = roomSpacing(spaces.map(([x, y]) => box(x, y)));
+    assert.deepEqual(crowded, new Set([0, 1]));
+    assert.equal(factor, 27/20);
+    assert.equal(roomSpacing(spaces.map(([x, y]) => box(x*factor, y*factor))).crowded.size, 0);
+    assert.equal(roomSpacing([]).factor, 1);
 });
