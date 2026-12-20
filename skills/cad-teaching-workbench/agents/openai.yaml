@@ -1,6 +1,6 @@
 interface:
   display_name: "读懂图纸 · 三维教具工作台"
-  short_description: "上传机械零件图或房屋平面图，自动生成可分步搭建、联动投影和剖切的入门教具"
-  default_prompt: "用 $cad-teaching-workbench 把我上传的图纸自动做成三维教具。我刚学制图，请对照原图一步步演示，再出几道题让我试试。"
+  short_description: "选中技能后直接发送工程图，无需提示词，自动生成可分步搭建和剖切的三维教具"
+  default_prompt: "用 $cad-teaching-workbench 把随附的工程图做成三维教具，对照原图分步讲解，让我剖开验证并做读图练习。"
 policy:
   allow_implicit_invocation: true

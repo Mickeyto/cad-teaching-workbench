@@ -103,6 +103,33 @@ class TeachingWorkbenchTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "单零件"):
             wb.teaching_model(pair, "分离件")
 
+    def test_box_culvert_has_two_channels_and_shared_wall(self):
+        """横断面应有两孔三墙，孔顶保留三角形加厚部位。"""
+        model, body = wb.from_spec(wb.read_spec(wb.ASSETS / "examples/box_culvert.json"))
+        for x in (-2200, 0, 2200):
+            self.assertTrue(body.is_inside((x, 0, 1000)))
+        for x in (-1100, 1100):
+            for y in (-1599, 0, 1599):
+                self.assertFalse(body.is_inside((x, y, 1000)))
+        self.assertTrue(body.is_inside((125, 0, 1750)))
+        self.assertFalse(body.is_inside((300, 0, 1750)))
+        self.assertEqual(model["questions"][0]["cut"], ["z", 1000])
+
+    def test_reducer_bore_and_outer_wall_change_together(self):
+        """在两端直管及过渡段中点分别验证内孔、管壁和外部空气。"""
+        _, body = wb.from_spec(wb.read_spec(wb.ASSETS / "examples/reducer.json"))
+        for x, inner in [(20, 55), (100, 42.5), (180, 30)]:
+            self.assertFalse(body.is_inside((x, 0, inner - 1)))
+            self.assertTrue(body.is_inside((x, 0, inner + 1)))
+            self.assertFalse(body.is_inside((x, 0, inner + 6)))
+
+    def test_mortise_keeps_wood_behind_the_pocket(self):
+        """槽底距背面 30，切削块伸出的 1 毫米不能计入槽深。"""
+        _, body = wb.from_spec(wb.read_spec(wb.ASSETS / "examples/mortise.json"))
+        self.assertFalse(body.is_inside((0, 9, 160)))
+        self.assertTrue(body.is_inside((0, 11, 160)))
+        self.assertAlmostEqual(body.volume, 80 * 80 * 240 - 24 * 60 * 50)
+
     def test_stairwell_balcony_and_floor_elevations(self):
         """从楼板、平台、踏步和栏板内部各取实点，避免平面图看似正确但实际被楼板填平。"""
         data = wb.read_spec(wb.ASSETS / "examples/landing.json")
@@ -346,6 +373,12 @@ class TeachingWorkbenchTest(unittest.TestCase):
                 self.assertFalse(any("node_modules" in n or "__pycache__" in n for n in archive.namelist()))
                 archive.extractall(folder)
             skill = folder / "cad-teaching-workbench"
+            for path in ("SKILL.md", "agents/openai.yaml"):
+                self.assertEqual((skill / path).read_bytes(), (wb.SKILL / path).read_bytes())
+            self.assertEqual(
+                sorted(p.name for p in (skill / "assets/examples").glob("*.json")),
+                sorted(p.name for p in (wb.ASSETS / "examples").glob("*.json")),
+            )
             env = {**os.environ, "PATH": str(folder), "PYTHONPATH": "", "PYTHONDONTWRITEBYTECODE": "1"}
             for name, sheet in wb.LESSON_SHEETS.items():
                 source = skill / "assets" / sheet

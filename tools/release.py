@@ -24,8 +24,11 @@ FILES = {
         "studio.pdf",
     ],
     "assets/examples": [
+        "box_culvert.json",
         "flange.json",
+        "mortise.json",
         "pocket_block.json",
+        "reducer.json",
         "stepped_shaft.json",
         "l_bracket.json",
         "stairs.json",

@@ -1,4 +1,4 @@
-"""根据对话中识读的机械或建筑图纸，生成带原图讲解、建模步骤和动态剖面的离线教具。"""
+"""根据对话中识读的工程图纸，生成带原图讲解、建模步骤和动态剖面的离线教具。"""
 
 from __future__ import annotations
 
@@ -224,9 +224,9 @@ def main() -> None:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--inspect", type=Path, help="提取二维图纸的读图信息与预览")
     mode.add_argument("--plate", type=Path, help="单轮廓等厚板件的二维图片或 DXF")
-    mode.add_argument("--spec", type=Path, help="由 Agent 读图复原的零件或建筑 JSON")
+    mode.add_argument("--spec", type=Path, help="由 Agent 读图复原的实体或楼层 JSON")
     mode.add_argument("--step", type=Path, help="单个现有 STEP 零件")
-    mode.add_argument("--demo", action="store_true", help="生成机械与建筑示例课堂")
+    mode.add_argument("--demo", action="store_true", help="生成工程制图示例课堂")
     mode.add_argument("--doctor", action="store_true", help="检查当前环境能否运行")
     mode.add_argument("--setup", action="store_true", help="在工作目录 .venv/cad-classroom 中安装依赖")
     mode.add_argument("--serve", type=Path, help="只在本机预览生成的课件 HTML")
