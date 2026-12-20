@@ -212,6 +212,9 @@ export function renderPixels(model, orbit, w, h, {cut, mode = 'solid', zoom = 0.
             const close = Math.max(depth[i + far] ?? d, depth[i - far] ?? d,
                 depth[i + far * w] ?? d, depth[i - far * w] ?? d) - d;
             light = 1.065 - 0.145 * y / h - 0.12 * Math.min(1, Math.max(0, (close / far - 1.3) / 3));
+            // 方格体按两片三角形为一个方形面，只画单元格边缘。
+            if (model.gridFaces && (Math.floor((ids[i-step]-1)/2)!==Math.floor((id-1)/2)
+                || Math.floor((ids[i-w*step]-1)/2)!==Math.floor((id-1)/2))) rgb=[195,219,247];
         }
         const k = i * 4;
         pixels[k] = rgb[0] * light;

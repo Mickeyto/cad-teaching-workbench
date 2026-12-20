@@ -94,6 +94,7 @@ def _issues() -> list[str]:
         "assets/fonts/NotoSansCJKsc-Regular-GB2312.otf",
         "scripts/mechanics.py",
         "scripts/checks.py",
+        "scripts/geometry.py",
         "scripts/dwellings.py",
         "scripts/orthography.py",
         "scripts/plans.py",

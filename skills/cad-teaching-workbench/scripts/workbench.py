@@ -61,6 +61,10 @@ def from_spec(data: dict) -> tuple[dict, object]:
     notes = data.get("teaching_notes", [])
     if not isinstance(notes, list) or not all(isinstance(n, str) for n in notes):
         raise ValueError("teaching_notes 应是由字符串组成的数组。")
+    if data.get("kind") == "geometry":
+        from geometry import lesson
+
+        return lesson(data), None
     if data.get("kind") == "floor_plan":
         from dwellings import build_floor
 
@@ -213,6 +217,10 @@ def generate(args: argparse.Namespace) -> None:
                 json.dumps(models[0]["dimensions"], ensure_ascii=False, indent=2), encoding="utf8"
             )
     (out / "workbench.html").write_text(html, encoding="utf8")
+    if models[0].get("geometry"):
+        (out / "geometry.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf8")
+        print(models[0]["name"], "画法几何实验", out / "workbench.html")
+        return
     if len(models) == 1:
         from poster import poster
 

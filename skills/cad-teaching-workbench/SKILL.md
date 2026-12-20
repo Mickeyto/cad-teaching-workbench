@@ -30,6 +30,8 @@ python3 "$SKILL/scripts/workbench.py" --inspect "$DRAWING" --out "$OUT/reading"
 
 ## 按图上的几何关系选择建模方法
 
+题图只给点线面、圆柱截交或相贯、方格轮廓反求时，查阅[画法几何题设](references/teaching.md#纯画法几何题)，用 `kind: "geometry"` 直接呈现可操作的题目条件。存在多解时交代约束和其他可能形体。
+
 当前 Agent 负责读图，按实际形体写 UTF-8 JSON 到 `$OUT/input.json`。脚本负责实体、投影和交互。优先采用尺寸标注，换算成毫米。按比例估读须有可信基准，不在透视照片或轴测图上直接量真长。制图练习只有方格比例时可指定一个教学格长，在 `teaching_notes` 说明。区分标注、估读和假设，不把估算当成加工或施工尺寸。
 
 图种不限于下列例子。一般实体用 `features`，建筑楼层用 `"kind":"floor_plan"`。从图纸识别形体即可，无需用户先报专业或图名。

@@ -38,6 +38,7 @@ FILES = {
     "assets/fonts": ["NotoSansCJKsc-Regular-GB2312.otf", "OFL.txt", "SOURCE.md"],
     "scripts": [
         "checks.py",
+        "geometry.py",
         "dwellings.py",
         "lessons.py",
         "measure.py",

@@ -5,6 +5,8 @@ import {Lesson} from './learning.js';
 import {FoldDemo} from './unfold.js';
 import {slantedPlane} from './space.js';
 import {Inspector, slantedLocator} from './inspection.js';
+import {createStudio} from './studio.js';
+import {action,element} from './ui.js';
 
 /** 查找当前课件中固定的控件。 */
 const $ = id => document.getElementById(id);
@@ -23,6 +25,8 @@ const lesson = new Lesson($, {
     refresh: () => draw(), finish: () => changeMode('views'), section: showSection,
     align: view => pose(focus === view ? 'iso' : view),
 });
+const studio = createStudio(() => ({model, mode, step:lesson.index, focus, cut:mode==='section'?cutting():null,
+    stop, jump:changeMode, showSection, pose, openStep:index=>{changeMode('learn'); lesson.select(index);}}));
 
 /** 让建筑与机械的观察按钮、题干和提示共用当前图种的术语。 */
 function labelOf(view) {
@@ -631,6 +635,21 @@ attachImporter($, part => {
     mode = 'views';
     selectModel(models.length - 1);
 });
-models.forEach((part, i) => $('models').add(new Option(part.name, String(i))));
-selectModel(0);
-new ResizeObserver(() => render()).observe($('stage'));
+if(models[0].geometry){
+    model=models[0];
+    document.querySelector('header').hidden=true;
+    document.querySelector('main').hidden=true;
+    const home=element('article',undefined,'geometryHome');
+    home.append(element('h2',model.name),action('打开画法几何实验',()=>studio.open(model.geometry.exercise),'ts-button'));
+    for(const text of model.notes)home.append(element('p',text));
+    for(const src of model.pages||[]){
+        const image=element('img');
+        image.src=src;image.alt='题图';home.append(image);
+    }
+    document.body.append(home);
+    studio.open(model.geometry.exercise);
+}else{
+    models.forEach((part, i) => $('models').add(new Option(part.name, String(i))));
+    selectModel(0);
+    new ResizeObserver(() => render()).observe($('stage'));
+}

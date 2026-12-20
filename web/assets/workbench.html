@@ -27,6 +27,7 @@
 <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/></symbol>
 <symbol id="ruler" viewBox="0 0 24 24"><path d="M2 16 16 2l6 6-14 14ZM6 12l3 3m0-6 2 2m1-5 3 3"/></symbol>
 <symbol id="xray" viewBox="0 0 24 24"><circle cx="9" cy="12" r="7"/><circle cx="15" cy="12" r="7"/><path d="m10 8 3 3m-4 0 5 5"/></symbol>
+<symbol id="course" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5ZM6 11v6q6 5 12 0v-6m4-2v7"/></symbol>
 </defs></svg>
 <header>
     <h1><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><path fill="#5587ec" d="M18 1 34 10 18 19 2 10Z"/>
@@ -40,6 +41,7 @@
         <button data-mode="quiz" aria-pressed="false"><svg><use href="#book"/></svg>读图练习</button>
     </nav>
     <div class="actions">
+        <button id="studioEntry" aria-label="课堂工具" aria-haspopup="dialog"><svg><use href="#course"/></svg>课堂<span>工具</span></button>
         <button id="guide" aria-label="使用说明" title="使用说明"><svg><use href="#help"/></svg></button>
         <button id="download" aria-label="导出" title="导出"><svg><use href="#save"/></svg><span>导出</span></button>
         <button id="uploadBtn" class="ts-button"><svg><use href="#upload"/></svg>换张图纸</button>
@@ -200,6 +202,17 @@
         </section>
     </aside>
 </main>
+<dialog id="studio" aria-labelledby="toolTitle">
+    <div class="studioHead">
+        <button id="chapters" aria-controls="toolList" aria-expanded="false"><svg><use href="#course"/></svg>目录<svg><use href="#down"/></svg></button>
+        <strong id="courseName">课堂工具</strong>
+        <h2 id="toolTitle" tabindex="-1"></h2>
+        <span id="toolName"></span>
+        <button data-close aria-label="返回课件" title="返回课件"><svg><use href="#close"/></svg></button>
+    </div>
+    <div id="toolList" aria-label="课程目录"></div>
+    <div id="workspace"></div>
+</dialog>
 <dialog id="importer" aria-labelledby="inputTitle">
     <div class="heading"><h2 id="inputTitle">用自己的图纸学习</h2><button data-close aria-label="关闭"><svg><use href="#close"/></svg></button></div>
     <h3>工程图或制图课本照片</h3>
