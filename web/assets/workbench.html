@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>读图入门 · 工程制图工作台</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+<symbol id="orth" viewBox="0 0 24 24"><path d="M3 3h10v9H3zM3 16h10v5H3zM17 3h4v9h-4zM17 16l4 5"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="arrowNext" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="slice" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zM3 13l9 5 9-5M3 18l9 5 9-5"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="rotate" viewBox="0 0 24 24"><path d="M4 8h5V3M4 8a9 9 0 1 1-1 8M10 9v6l5-3z"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="bulb" viewBox="0 0 24 24"><path d="M9 18c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 4h4"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/></symbol>
+</defs></svg>
+<header>
+    <h1><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><path fill="#5587ec" d="M18 1 34 10 18 19 2 10Z"/>
+        <path fill="#245cdb" d="M2 12 17 20.5V35L2 26.5Z"/><path fill="#173e9f" d="M19 20.5 34 12V26.5L19 35Z"/>
+        <path fill="white" d="m17 6-7 4 7 4 7-4zm7 15 5-3v6l-5 3z"/></svg>工程制图工作台</h1>
+    <nav aria-label="教学模式">
+        <button data-mode="learn" id="learnTab" aria-pressed="true"><svg><use href="#layers"/></svg>读图入门</button>
+        <button data-mode="views" aria-pressed="false"><svg><use href="#orth"/></svg><span id="viewTab">三视图</span></button>
+        <button data-mode="section" aria-pressed="false"><svg><use href="#slice"/></svg>剖切演示</button>
+        <button data-mode="quiz" aria-pressed="false"><svg><use href="#book"/></svg>读图练习</button>
+    </nav>
+    <div class="actions">
+        <button id="guide" aria-label="使用说明" title="使用说明"><svg><use href="#help"/></svg></button>
+        <button id="download" aria-label="导出" title="导出"><svg><use href="#save"/></svg><span>导出</span></button>
+        <button id="uploadBtn" class="ts-button"><svg><use href="#upload"/></svg>换张图纸</button>
+    </div>
+</header>
+<main>
+    <section id="stage" aria-label="三维模型">
+        <div class="stageTop">
+            <div class="identity">
+                <div class="modelPicker">
+                    <span id="modelName"></span><svg><use href="#down"/></svg>
+                    <select id="models" aria-label="切换模型"></select>
+                </div>
+                <div id="meta"></div>
+                <button id="sourceBtn" hidden>查看原图</button>
+                <button id="notesBtn" hidden>建模说明</button>
+            </div>
+            <button id="spin" class="float" title="自动旋转" aria-label="自动旋转" aria-pressed="false"><svg><use href="#rotate"/></svg></button>
+        </div>
+        <div class="viewport">
+            <canvas id="scene" tabindex="0" aria-label="三维模型，拖动或按方向键旋转，点选表面，按加减键缩放"></canvas>
+            <svg id="modelEdges" aria-hidden="true" preserveAspectRatio="none"></svg>
+            <span id="marker" hidden></span>
+        </div>
+        <div id="historyTools" class="float" hidden role="group" aria-label="三维搭建进度">
+            <button data-history="full" aria-pressed="true">完整模型</button>
+            <button data-history="build" aria-pressed="false">分步搭建</button>
+        </div>
+        <div class="cameraTools">
+            <div class="float camera" role="group" aria-label="观察角度">
+                <button data-pose="iso"><svg><use href="#cube"/></svg>轴测</button>
+                <button id="frontPose" data-pose="front">主视</button><button id="topPose" data-pose="top">俯视</button><button id="sidePose" data-pose="left">左视</button>
+            </div>
+            <div class="float zoom" role="group" aria-label="模型缩放">
+                <button id="zoomOut" title="缩小" aria-label="缩小"><svg><use href="#minus"/></svg></button>
+                <button id="fitBtn" title="复位" aria-label="复位"><svg><use href="#fit"/></svg></button>
+                <button id="zoomIn" title="放大" aria-label="放大"><svg><use href="#plus"/></svg></button>
+            </div>
+        </div>
+        <canvas id="axes" width="180" height="180" aria-hidden="true"></canvas>
+        <div id="gesture">拖动旋转　滚轮缩放　点选表面追踪投影</div>
+    </section>
+    <aside aria-label="二维教学图">
+        <section id="learn" class="lesson">
+            <div class="lessonHead">
+                <h2 id="paperHeading">图纸导读</h2>
+                <div class="row">
+                    <button id="alignPaper" class="linkBtn"></button>
+                    <button id="expandPaper" class="linkBtn" hidden><svg><use href="#fit"/></svg>查看整图</button>
+                </div>
+            </div>
+            <div id="paperArea">
+                <svg id="paper" role="group" aria-label="原图教学点"></svg>
+                <p id="pinHint">点选编号，在模型上看对应位置</p>
+            </div>
+            <div class="story">
+                <div class="row">
+                    <div id="stepList" role="group" aria-label="选择讲解步骤"></div>
+                    <span id="stepCount"></span>
+                </div>
+                <div aria-live="polite">
+                    <h3 id="lessonTitle"></h3>
+                    <p id="lessonText"></p>
+                </div>
+                <div class="stepActions">
+                    <button id="prevStep">上一步</button>
+                    <button id="goSection" class="linkBtn"><svg><use href="#slice"/></svg>切开看看</button>
+                    <button class="ts-button" id="nextStep"><span>下一步</span><svg><use href="#arrowNext"/></svg></button>
+                </div>
+            </div>
+        </section>
+        <section id="views" class="lesson" hidden>
+            <div class="lessonHead">
+                <h2 id="projectionTitle">第一角投影</h2>
+                <div class="controls">
+                    <label id="hiddenLabel" title="正对模型时，图纸与模型同步显示被挡住的轮廓"><input type="checkbox" id="hidden" checked>虚线</label>
+                    <label id="centerLabel" title="标出完整圆的中心线"><input type="checkbox" id="centers" checked>圆心线</label>
+                    <label id="roomLabel" hidden><input type="checkbox" id="rooms" checked>房间名</label>
+                    <label><input type="checkbox" id="guides" checked>投影线</label>
+                    <label><input type="checkbox" id="dims" checked>尺寸</label>
+                </div>
+            </div>
+            <svg id="sheet" aria-label="联动三视图，选择任意视图转动模型"></svg>
+            <div class="hint">
+                <svg><use href="#bulb"/></svg>
+                <div><strong id="insight">长对正，高平齐，宽相等</strong><p id="explain">点击任一视图，观察三维模型如何转到对应方向。</p></div>
+                <div class="hintButtons">
+                    <button id="unfold" hidden>投影展开</button>
+                    <button id="clearPoint" hidden>清除选点</button>
+                </div>
+            </div>
+        </section>
+        <section id="section" class="lesson" hidden>
+            <div class="lessonHead"><h2>剖切方向</h2><button id="planeView" class="linkBtn" hidden>还原平面图</button>
+                <div id="cutButtons" class="segment">
+                    <button data-axis="0">X</button><button data-axis="1">Y</button><button data-axis="2">Z</button>
+                </div>
+            </div>
+            <div class="cutControl">
+                <label id="readout"><span id="cutAxis"></span><input type="number" id="station" step="any" aria-label="剖切坐标"> mm</label>
+                <input type="range" id="plane" min="1" max="999" value="500" aria-label="剖切面位置">
+                <button id="mid">居中</button>
+            </div>
+            <div class="drawingPair">
+                <div class="diagram"><strong id="locatorTitle"></strong><svg id="location" aria-label="剖切位置与观察方向"></svg></div>
+                <div class="diagram"><div class="diagramTitle"><strong>A—A</strong><div class="segment">
+                    <button data-cut="section" aria-pressed="true">剖视图</button><button data-cut="slice" aria-pressed="false">断面图</button>
+                </div></div><canvas id="cross" aria-label="剖切结果"></canvas></div>
+            </div>
+            <div class="hint"><svg><use href="#bulb"/></svg><div><strong id="cutTitle"></strong><p id="cutText"></p></div>
+                <button id="backToQuiz" hidden>回到原题</button></div>
+        </section>
+        <section id="quiz" class="lesson" hidden>
+            <div class="lessonHead"><h2 id="quizType">视图辨认</h2><span id="score"></span></div>
+            <h3 id="question"></h3>
+            <div id="answers"></div>
+            <div class="hint"><svg><use href="#bulb"/></svg><p id="feedback" aria-live="polite"></p>
+                <div class="hintButtons"><button id="verifyAnswer" hidden>剖开验证</button><button id="next" disabled>下一题</button></div></div>
+        </section>
+    </aside>
+</main>
+<dialog id="importer" aria-labelledby="inputTitle">
+    <div class="heading"><h2 id="inputTitle">用自己的图纸学习</h2><button data-close aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+    <h3>零件图、建筑图或课本照片</h3>
+    <p>把图纸发到安装了 <code>cad-teaching-workbench</code> 的 Agent 对话里。告诉它「我看不懂这张图，帮我生成三维教具」。它会按原图建模并生成一份新课件。</p>
+    <h3>单轮廓等厚板件</h3>
+    <p>也可以直接在本页拉伸干净的单个轮廓。请去掉尺寸线和图框，内环都会切成通孔。</p>
+    <div id="drop">
+        <input type="file" id="file" accept=".dxf,.png,.jpg,.jpeg,.webp" hidden>
+        <button id="choose"><svg><use href="#upload"/></svg>选择文件或拖到此处</button>
+        <small>黑白 PNG、JPG、WebP 或 ASCII DXF</small>
+        <button id="sample" class="linkBtn">试用带孔轮廓</button>
+    </div>
+    <div id="importOptions" hidden>
+        <div class="row"><b id="filename"></b><button id="replace" class="linkBtn">重新选择</button></div>
+        <div class="preview"><canvas id="raw" aria-label="原始图纸"></canvas><canvas id="shape" aria-label="拉伸预览"></canvas></div>
+        <div id="rasterControls">
+            <label>识别方式<select id="filled"><option value="no">黑色轮廓线</option><option value="yes">黑色实心剪影</option></select></label>
+            <label>黑白阈值<input type="range" id="threshold" min="10" max="245" value="210"></label>
+        </div>
+        <p id="summary"></p>
+        <div class="fields">
+            <label>总长 X (mm)<input id="width" type="number" placeholder="输入已知尺寸" min="0.01" max="100000" step="any"></label>
+            <label>板厚 Z (mm)<input id="thickness" type="number" placeholder="输入拉伸高度" min="0.01" max="100000" step="any"></label>
+        </div>
+    </div>
+    <p id="error" role="alert"></p>
+    <div class="bottom"><small>文件仅在本机处理</small><button class="ts-button" id="make" disabled>生成三维模型</button></div>
+</dialog>
+<dialog id="projectionLab" aria-labelledby="foldTitle">
+    <div class="heading">
+        <h2 id="foldTitle">三视图是怎样展开的？</h2>
+        <button data-close aria-label="关闭"><svg><use href="#close"/></svg></button>
+    </div>
+    <div id="boards">
+        <svg id="foldPaper" role="img" aria-label="绕交线旋转的三个投影面"></svg>
+        <canvas id="foldBody" aria-label="位于三个投影面之间的三维实体"></canvas>
+        <svg id="foldRays" aria-hidden="true"></svg>
+    </div>
+    <div class="foldToolbar">
+        <button class="ts-button" id="playFold">播放展开</button>
+        <input type="range" min="0" max="90" step="1" value="0" id="foldAngle" aria-label="投影面展开角度">
+        <output id="degrees" for="foldAngle">0°</output>
+        <button id="resetFold">复位</button>
+    </div>
+    <label id="seeObject"><input type="checkbox" checked id="showObject">显示立体模型</label>
+    <p id="foldTip"></p>
+</dialog>
+<dialog id="info" aria-labelledby="infoTitle">
+    <div class="heading"><h2 id="infoTitle"></h2><button data-close aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+    <div id="body"></div>
+</dialog>
+<noscript>需要启用 JavaScript 才能操作模型。</noscript>
+<!--
+/* THREE_LICENSE */
+
+Mapbox Earcut 3.0.2 (via Three.js)
+ISC License
+Copyright (c) 2024, Mapbox
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE
+OF THIS SOFTWARE.
+-->
+<script id="data" type="application/json">/* MODELS */</script>
+<script>/* CODE */</script>
+</body>
+</html>

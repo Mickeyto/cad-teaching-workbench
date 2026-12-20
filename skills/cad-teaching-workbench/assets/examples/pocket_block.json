@@ -1,0 +1,121 @@
+{
+  "name": "凹腔与盲孔",
+  "features": [
+    {
+      "name": "矩形料块",
+      "type": "box",
+      "size": [
+        100,
+        62,
+        32
+      ],
+      "center": [
+        0,
+        0,
+        16
+      ]
+    },
+    {
+      "name": "中央凹腔",
+      "type": "box",
+      "size": [
+        48,
+        38,
+        18
+      ],
+      "center": [
+        0,
+        0,
+        27
+      ],
+      "op": "cut",
+      "corner_radius": 5
+    },
+    {
+      "name": "左侧通孔",
+      "type": "hole",
+      "axis": "z",
+      "diameter": 12,
+      "positions": [
+        [
+          -37,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "右侧盲孔",
+      "type": "hole",
+      "axis": "z",
+      "diameter": 12,
+      "positions": [
+        [
+          37,
+          0
+        ]
+      ],
+      "through": false,
+      "from": "+",
+      "depth": 16
+    }
+  ],
+  "guide": [
+    {
+      "after": 1,
+      "title": "先看哪两幅图？",
+      "text": "俯视读出长 100、宽 62，主视补上高 32。",
+      "view": "top"
+    },
+    {
+      "after": 2,
+      "title": "凹腔底下还剩多少材料？",
+      "text": "从上往下切掉 14，底部还剩 18。圆角只出现在凹腔的四个角。",
+      "view": "front",
+      "cut": [
+        "y",
+        0
+      ]
+    },
+    {
+      "after": 3,
+      "title": "左边的孔有底吗？",
+      "text": "把模型翻转，底面左侧仍有一个圆口。",
+      "view": "top",
+      "cut": [
+        "x",
+        -37
+      ]
+    },
+    {
+      "after": 4,
+      "title": "两个同样大的圆，深度也一样吗？",
+      "text": "沿两孔中心切开。右孔直段深 16，底下还留着一个锥形钻尖。",
+      "view": "front",
+      "cut": [
+        "y",
+        0
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "ask": "从底面看，能直接看见哪一个孔口？",
+      "options": [
+        "左孔",
+        "右孔",
+        "两个都能看见"
+      ],
+      "answer": 1,
+      "why": "左孔贯穿了整个料块。右孔的钻尖停在材料内部。",
+      "cut": [
+        "y",
+        0
+      ]
+    }
+  ],
+  "preview_cut": [
+    "y",
+    0
+  ],
+  "teaching_notes": []
+}

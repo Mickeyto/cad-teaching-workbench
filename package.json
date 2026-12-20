@@ -1,0 +1,14 @@
+{
+  "name": "cad-teaching-workbench",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build-viewer.mjs",
+    "test": "node --test tests/teaching_workbench.test.mjs"
+  },
+  "devDependencies": {
+    "rolldown": "1.2.16",
+    "three": "0.183.2"
+  }
+}

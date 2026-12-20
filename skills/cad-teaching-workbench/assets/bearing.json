@@ -1,0 +1,13 @@
+{
+  "name": "轴承支座",
+  "projection": "first",
+  "features": [
+    {"name": "安装底板", "type": "box", "size": [120, 74, 12], "center": [0, 0, 6], "corner_radius": 10},
+    {"name": "梯形腹板", "type": "extrude", "plane": "xz", "span": [-13, 13],
+     "profile": [[-40, 10], [40, 10], [24, 60], [-24, 60]]},
+    {"name": "轴承座圈", "type": "cylinder", "axis": "y", "diameter": 56, "length": 46, "center": [0, 0, 52]},
+    {"name": "轴孔", "type": "hole", "axis": "y", "positions": [[0, 52]], "diameter": 30, "through": true},
+    {"name": "前端沉孔", "type": "hole", "axis": "y", "positions": [[0, 52]], "diameter": 40, "span": [-24, -16]},
+    {"name": "安装通孔", "type": "hole", "axis": "z", "positions": [[-46, -23], [46, -23], [-46, 23], [46, 23]], "diameter": 12, "through": true}
+  ]
+}
