@@ -1,11 +1,17 @@
 import {el, element, action, pressed} from './ui.js';
 import {geometryLab} from './geometry-lab.js';
+import {completion} from './completion.js';
+import {cuttingGame,exam,review} from './practice.js';
 
 const modules = [
     ['space', '画法几何', '点线面与实长', geometryLab],
     ['sectionCurve', '画法几何', '截交线', geometryLab],
     ['intersection', '画法几何', '相贯线', geometryLab],
     ['inverse', '画法几何', '反求立体', geometryLab],
+    ['complete','随堂练习','补视图',completion],
+    ['cut','随堂练习','剖切挑战',cuttingGame],
+    ['paper','随堂练习','自动组卷',exam],
+    ['review','随堂练习','错题本',review],
 ];
 
 /** 所有实验共用一个课件上下文。切换时彻底停止上一节的动画、音频和监听。 */
@@ -16,7 +22,7 @@ export function createStudio(current) {
         list.classList.toggle('expanded',show);
         menu.setAttribute('aria-expanded',String(show));
     };
-    function open(id=last) {
+    function open(id=last,payload={}) {
         if(!dialog.open) {
             ctx=current();
             ctx.stop();
@@ -50,9 +56,9 @@ export function createStudio(current) {
         const close=()=>dialog.close();
         const end=fn=>cleanup.push(fn);
         dispose=()=>{while(cleanup.length)cleanup.pop()();};
-        render({...ctx,id,root:workspace,end,open,close,options});
+        render({...ctx,id,root:workspace,end,open,close,options,payload});
     }
-    dialog.addEventListener('close',()=>{dispose?.();dispose=null;workspace.replaceChildren();});
+    dialog.addEventListener('close',()=>{if(dialog.open)return;dispose?.();dispose=null;workspace.replaceChildren();});
     menu.onclick=()=>expand(!list.classList.contains('expanded'));
     workspace.addEventListener('pointerdown',()=>expand(false));
     el('studioEntry').onclick=()=>open();

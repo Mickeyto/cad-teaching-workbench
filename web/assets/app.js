@@ -7,6 +7,7 @@ import {slantedPlane} from './space.js';
 import {Inspector, slantedLocator} from './inspection.js';
 import {createStudio} from './studio.js';
 import {action,element} from './ui.js';
+import {ledger} from './exercises.js';
 
 /** 查找当前课件中固定的控件。 */
 const $ = id => document.getElementById(id);
@@ -26,7 +27,10 @@ const lesson = new Lesson($, {
     align: view => pose(focus === view ? 'iso' : view),
 });
 const studio = createStudio(() => ({model, mode, step:lesson.index, focus, cut:mode==='section'?cutting():null,
-    stop, jump:changeMode, showSection, pose, openStep:index=>{changeMode('learn'); lesson.select(index);}}));
+    stop, jump:changeMode, showSection, pose, openStep:index=>{changeMode('learn'); lesson.select(index);},
+    retryQuiz:position=>{question=Number.isSafeInteger(position)&&position>=0?position:0;exercise();changeMode('quiz');}}));
+$('openExam').onclick=()=>studio.open('paper');
+$('openReview').onclick=()=>studio.open('review');
 
 /** 让建筑与机械的观察按钮、题干和提示共用当前图种的术语。 */
 function labelOf(view) {
@@ -83,7 +87,7 @@ function draw(fast = false) {
     const opacity = 1 - Number($('transparency').value)/100;
     const transparentGroup = $('ghostTarget').value === '' ? undefined : Number($('ghostTarget').value);
     frame = show(canvas, body, orbit, {cut, selected, opacity, transparentGroup, zoom: zoom * (model.plan ? 0.91 : 0.84)}, fast);
-    $('rulerMarks').hidden = mode !== 'inspect';
+    $('rulerMarks').toggleAttribute('hidden', mode !== 'inspect');
     if (frame && mode === 'inspect') inspector.paint($('rulerMarks'), frame);
     const lines = $('modelEdges');
     const aligned = frame && !fast && focus && orbit === angles[focus] && body === model && (learning || mode === 'views');
@@ -314,6 +318,7 @@ function exercise() {
             b.textContent = 'ABCD'[i] + '　' + option;
             b.onclick = () => {
                 const match = i + 1 === q.answer;
+                ledger(model).record('paper','source'+position,q.ask,match,{id:'source'+position});
                 total++;
                 if (match) score++;
                 [...$('answers').children].forEach((button, j) => {
@@ -351,6 +356,7 @@ function exercise() {
         button.innerHTML = candidate(model, group[0]) + '<span>' + 'ABC'[i] + '</span>';
         button.onclick = () => {
             const match = group.includes(answer);
+            ledger(model).record('builtin',position,$('question').textContent,match,{position});
             total++;
             if (match) score++;
             [...$('answers').children].forEach((option, j) => {

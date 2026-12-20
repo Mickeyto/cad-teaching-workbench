@@ -33,6 +33,7 @@ try {
             await q('#workspace[data-lab="'+id+'"] > *').first().waitFor();
         };
         const close=()=>click('#studio [data-close]');
+        const studioButton=label=>q('#workspace').getByRole('button',{name:label,exact:true}).click();
         const set=async (selector,value)=>q(selector).first().evaluate((e,x)=>{
             e.value=x; e.dispatchEvent(new Event('input',{bubbles:true}));
         },value);
@@ -75,6 +76,43 @@ try {
             await tool('inverse');await click('[data-choice=three]');
             await click('.heightBoard button:not(:disabled)');
             await click('#workspace .ts-button');await shot('inverse');
+            await tool('complete');
+            await studioButton('提交判图');
+            assert.match(await text('#workspace .toolPanel'),/漏画 2 处/);
+            await studioButton('查看错题');
+            assert.match(await text('.reviewList'),/待复习 1 题/);
+            await close();await page.reload();
+            await tool('review');
+            await studioButton('重做');
+            const coord=async txt=>{
+                const field=q('.pointInput input');
+                await field.fill(txt);await field.press('Enter');
+            };
+            await studioButton('虚线');await coord('27,18');await coord('-27,18');
+            await studioButton('实线');await coord('27,0');await coord('27,30');
+            await studioButton('提交判图');
+            assert.match(await text('#workspace .toolPanel'),/100 分/);
+            await shot('completion');
+            if(width===1440)assert.equal(JSON.parse(await readFile(await download('#workspace button:text-is("导出作答")'))).entities.length,9);
+            await tool('review');await studioButton('已订正');
+            assert.match(await text('.reviewList'),/尝试 2 次，错 1 次/);
+            await tool('cut');
+            await studioButton('演示一种解');
+            await set('[aria-label=剖切位置]',301);
+            await studioButton('比较断面');
+            assert.match(await text('#workspace .toolPanel'),/断面吻合/);
+            await shot('cut');
+            await tool('paper');
+            await q('[aria-label=题数]').selectOption('3');await studioButton('重新组卷');
+            for(let i=0;i<3;i++){
+                await click('.examAnswers button');
+                if(i===0)await shot('test');
+                await studioButton(i===2?'完成练习':'下一题');
+            }
+            assert.match(await text('#workspace .toolPanel'),/完成本组练习/);
+            await tool('review');
+            await studioButton('清空本课记录');await studioButton('确认清空本课记录');
+            assert.match(await text('.reviewList'),/共作答 0 次/);
             await close();
             console.log(width+'px 通过');
         } catch(error) {
